@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Equation Setup Trainer</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--ink:#1d2433;--muted:#5d6575;--line:#e2ded5;
+  --accent:#2f5bd3;--accent-soft:#e8eefc;--ok:#1f8a4c;--ok-soft:#e4f4ea;
+  --bad:#c2372f;--bad-soft:#fbe7e5;--warn:#9a6b00;--warn-soft:#fff4d6;
+  --ins:#5b3fb5;--ins-soft:#efeafb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+header h1{font-size:20px;margin:0;font-weight:700}
+.pill{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 26px;border-radius:14px;border:0;
+  background:var(--accent);color:#fff;font-weight:650;font-size:18px}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.btn.small{min-height:44px;font-size:15px;padding:0 16px}
+.btn.danger{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:13px;font-weight:650;padding:3px 10px;border-radius:999px;background:#eef0f4;color:#3c4456}
+.tag.final{background:var(--warn-soft);color:var(--warn)}
+.q{font-size:20px;line-height:1.6;margin:4px 0 18px}
+.q .m{font-size:22px}
+.opts{display:grid;gap:12px}
+.opt{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;min-height:72px;padding:14px 18px;
+  border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.opt .lab{display:flex;align-items:center;gap:14px}
+.opt .key{flex:0 0 34px;height:34px;border-radius:50%;background:#eef0f4;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:15px;color:#3c4456}
+.opt .m{font-size:23px}
+.opt .why{display:none;margin:10px 0 2px 48px;font-size:15.5px;line-height:1.45}
+.opt.show .why{display:block}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .key{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.75}
+.opt:disabled{cursor:default}
+.box{border-radius:14px;padding:14px 18px;margin-top:16px;font-size:16.5px}
+.box b.h{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.hint{background:var(--warn-soft);color:#5a4300}
+.expl{background:var(--accent-soft);color:#1c2f63}
+.ins{background:var(--ins-soft);color:#2f2066;border-left:5px solid var(--ins)}
+.fb{font-weight:700;font-size:18px;margin-top:16px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.next{margin-top:20px;display:flex;justify-content:flex-end}
+.bar{height:10px;border-radius:999px;background:#eceae4;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 16px}
+.dots span{width:14px;height:14px;border-radius:50%;background:#dedad2}
+.dots span.ok{background:var(--ok)}.dots span.bad{background:var(--bad)}.dots span.cur{outline:3px solid var(--accent);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.grid2{grid-template-columns:1fr}}
+.stat{background:#faf9f6;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat .n{font-size:30px;font-weight:750}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.skill{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16.5px}
+.skill:last-child{border-bottom:0}
+.skill .c{font-weight:700;color:var(--bad);white-space:nowrap}
+.topic{margin:10px 0}
+.topic .row{justify-content:space-between;font-size:16px;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:12px 22px;border-radius:999px;
+  font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.15);opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+/* maths */
+.m{font-family:"Times New Roman","STIX Two Text",Times,serif;white-space:nowrap;display:inline-flex;align-items:center;gap:0;flex-wrap:nowrap}
+.m i{font-style:italic;padding:0 1px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.92em}
+.fr>span{padding:0 4px;line-height:1.25}
+.fr>.nu{border-bottom:1.5px solid currentColor}
+.rt{display:inline-flex;align-items:stretch;margin:0 2px}
+.rt>.rs{font-size:1.25em;line-height:1;align-self:center;margin-right:-1px}
+.rt>.rc{border-top:1.5px solid currentColor;padding:2px 3px 0;display:inline-flex;align-items:center}
+.m sup{font-size:.65em;vertical-align:super;line-height:0}
+.pw{display:inline-block;white-space:nowrap}
+.op{padding:0 5px}
+.fr .op{padding:0 3px}
+.lst{margin:6px 0 0;padding-left:20px}
+.opt .lab{overflow-x:auto;padding-bottom:2px}
+.q .m{white-space:normal;flex-wrap:wrap}
+@media (max-width:520px){
+  .wrap{padding:12px 10px 40px}
+  .card{padding:16px 14px;border-radius:14px}
+  header h1{font-size:18px}
+  .q{font-size:18px}.q .m{font-size:20px}
+  .opt{padding:12px 12px;min-height:64px}
+  .opt .lab{gap:10px}
+  .opt .key{flex:0 0 28px;height:28px;font-size:13px}
+  .opt .m{font-size:20px}
+  .opt .why{margin-left:0}
+  .box{padding:12px 14px;font-size:16px}
+  .btn{min-height:52px;padding:0 20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ---------- settings ---------- */
+const QUIZ_NAME = "Equation Setup Trainer";
+const ROUND_SIZE = 12;      // questions per round
+const MASTERY = 2;          // correct in a row to retire
+const STORE = "eqsetup_trainer_v1";
+
+/* ---------- maths helpers ---------- */
+const M  = s => `<span class="m">${s}</span>`;
+const F  = (n,d) => `<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+const R  = s => `<span class="rt"><span class="rs">&radic;</span><span class="rc">${s}</span></span>`;
+const v  = s => `<i>${s}</i>`;              // variable
+const sq = s => `<span class="pw">${s}<sup>2</sup></span>`;
+const x = v("x"), y = v("y");
+const MI = "−";                         // minus sign
+const op = s => `<span class="op">${s}</span>`;
+const EQ = op("="), PL = op("+"), MN = op(MI);
+const gcd = (a,b)=> b?gcd(b,a%b):a;
+const fracNum = (a,b)=>{const g=gcd(a,b);return F(a/g,b/g);};
+
+/* ---------- mistake / skill labels ---------- */
+const SKILL = {
+  order:"Subtracting the two amounts the wrong way round",
+  units:"Mixing up minutes and hours",
+  flip:"Flipping a rate (use amount ÷ rate, not rate ÷ amount)",
+  direction:"Reading “more / less / faster” the wrong way",
+  consec:"Writing consecutive even numbers (x, x + 2)",
+  recipsum:"Reciprocal of a sum is not the sum of reciprocals",
+  translate:"Translating “twice … more than” into algebra",
+  perimeter:"Using perimeter when the question gives area",
+  hyp:"Picking the hypotenuse in Pythagoras",
+  binsq:"(a + b)² is not a² + b²",
+  sqone:"Squaring or rooting only one side / one part",
+  inverse:"Using the wrong inverse operation",
+  expand:"Expanding a bracket fully",
+  sign:"Sign errors when moving a term across =",
+  bracket:"Forgetting brackets around a whole numerator / denominator",
+  pm:"Dropping the ± after square-rooting",
+  roots:"Getting root signs from factors, (x − 4) = 0 → x = 4",
+  pair:"Choosing the factor pair that adds correctly",
+  zero:"Making one side zero before factorising",
+  divx:"Dividing by x and losing x = 0",
+  misread:"Confusing x² = kx with x² = k",
+  reject:"Rejecting answers that are impossible in context"
+};
+const TOPICS = ["Word problems: set up the equation","Formulae: change the subject","Solving quadratics"];
+
+/* ---------- question bank ----------
+   Each base question has 3 versions (number-swapped). gen(p) returns
+   q, opts[ {h, ok, why, tag} ] (first = correct), hint, expl, insight. */
+const BANK = [
+/* ===== WORD PROBLEMS ===== */
+{ id:"W1", t:0, name:"Cyclist: time difference",
+  vers:[{D:18,s:4,Mn:45,ans:8},{D:20,s:2,Mn:20,ans:10},{D:40,s:3,Mn:40,ans:12}],
+  gen:p=>{
+    const H=fracNum(p.Mn,60);
+    const xs=`${x} ${PL} ${p.s}`;
+    return {
+    q:`Ravi cycles ${p.D} km from home to the park at ${M(x)} km/h. He returns by the same route ${p.s} km/h faster and takes ${p.Mn} minutes less. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.D,x)}${MN}${F(p.D,xs)}${EQ}${H}`),ok:1,
+       why:`Correct. Slower trip time minus faster trip time = ${p.Mn} min = ${p.Mn}/60 h.`},
+      {h:M(`${F(p.D,xs)}${MN}${F(p.D,x)}${EQ}${H}`),tag:"order",
+       why:`The faster trip takes less time, so this left side is negative. Subtract the faster time from the slower time.`},
+      {h:M(`${F(p.D,x)}${MN}${F(p.D,xs)}${EQ}${p.Mn}`),tag:"units",
+       why:`Times here are in hours (km ÷ km/h), but ${p.Mn} is in minutes. Use ${p.Mn}/60 h.`},
+      {h:M(`${F(x,p.D)}${MN}${F(xs,p.D)}${EQ}${H}`),tag:"flip",
+       why:`Speed ÷ distance is not time. Time = distance ÷ speed.`}
+    ],
+    hint:`Time = distance ÷ speed. Which trip takes longer? What unit is the speed in?`,
+    expl:`Time going = ${p.D}/x h, time back = ${p.D}/(x + ${p.s}) h. The trip back is shorter by ${p.Mn} min = ${p.Mn}/60 h. Solving gives x = ${p.ans} km/h.`,
+    insight:`Always write (longer time) − (shorter time) = difference, and convert minutes to hours before you form the equation.`
+  };}},
+{ id:"W2", t:0, name:"Notebooks: price per item",
+  vers:[{P:60,c:2,n:5,ans:6},{P:48,c:4,n:2,ans:12},{P:90,c:3,n:5,ans:9}],
+  gen:p=>{
+    const xm=`${x} ${MN} ${p.c}`, xp=`${x} ${PL} ${p.c}`;
+    return {
+    q:`Mei spent $${p.P} on notebooks costing $${M(x)} each. If each notebook had cost $${p.c} less, she could have bought ${p.n} more notebooks with the same $${p.P}. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.P,xm)}${MN}${F(p.P,x)}${EQ}${p.n}`),ok:1,
+       why:`Correct. Cheaper price buys more: (number at lower price) − (number at original price) = ${p.n}.`},
+      {h:M(`${F(p.P,x)}${MN}${F(p.P,xm)}${EQ}${p.n}`),tag:"order",
+       why:`The cheaper price buys MORE notebooks, so ${p.P}/(x − ${p.c}) is the bigger number and must come first.`},
+      {h:M(`${F(xm,p.P)}${MN}${F(x,p.P)}${EQ}${p.n}`),tag:"flip",
+       why:`Price ÷ money is not a number of notebooks. Number bought = money ÷ price each.`},
+      {h:M(`${F(p.P,xp)}${MN}${F(p.P,x)}${EQ}${p.n}`),tag:"direction",
+       why:`“$${p.c} less” means the new price is x − ${p.c}, not x + ${p.c}.`}
+    ],
+    hint:`Number of notebooks = total money ÷ price of one. Which price buys more?`,
+    expl:`At $x she buys ${p.P}/x notebooks; at $(x − ${p.c}) she buys ${p.P}/(x − ${p.c}). The second is ${p.n} more. Solving gives x = ${p.ans}, so each notebook cost $${p.ans}.`,
+    insight:`Quantity = total ÷ unit price. Write (bigger quantity) − (smaller quantity) = difference, so the equation is never negative.`
+  };}},
+{ id:"W3", t:0, name:"Reciprocals of consecutive even integers",
+  vers:[{a:6,b:8,n:7,d:24},{a:4,b:6,n:5,d:12},{a:10,b:12,n:11,d:60}],
+  gen:p=>({
+    q:`The sum of the reciprocals of two consecutive positive even integers is ${M(F(p.n,p.d))}. Let the smaller integer be ${M(x)}. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(1,x)}${PL}${F(1,`${x} ${PL} 2`)}${EQ}${F(p.n,p.d)}`),ok:1,
+       why:`Correct. Consecutive even integers differ by 2, and reciprocals are 1/x and 1/(x + 2).`},
+      {h:M(`${F(1,x)}${PL}${F(1,`${x} ${PL} 1`)}${EQ}${F(p.n,p.d)}`),tag:"consec",
+       why:`x and x + 1 cannot both be even. Consecutive EVEN integers are x and x + 2.`},
+      {h:M(`${F(1,`2${x} ${PL} 2`)}${EQ}${F(p.n,p.d)}`),tag:"recipsum",
+       why:`This is the reciprocal of the sum, 1/(x + x + 2). The question wants the sum of the reciprocals.`},
+      {h:M(`${F(1,x)}${PL}${F(1,`2${x}`)}${EQ}${F(p.n,p.d)}`),tag:"consec",
+       why:`2x is double x, not the next even number. The next even integer after x is x + 2.`}
+    ],
+    hint:`What is the gap between two consecutive even numbers, like 6 and 8? What is the reciprocal of a number?`,
+    expl:`The integers are x and x + 2, so 1/x + 1/(x + 2) = ${p.n}/${p.d}. Solving gives x = ${p.a}, so the integers are ${p.a} and ${p.b}.`,
+    insight:`Reject the negative or non-integer root: the question says positive even integers.`
+  })},
+{ id:"W4", t:0, name:"Rectangle: area",
+  vers:[{k:3,A:27,ans:3},{k:1,A:21,ans:3},{k:2,A:40,ans:4}],
+  gen:p=>({
+    q:`The length of a rectangle is ${p.k} cm more than twice its width. Its area is ${p.A} cm². Taking the width as ${M(x)} cm, which equation is correct?`,
+    opts:[
+      {h:M(`${x}(2${x} ${PL} ${p.k})${EQ}${p.A}`),ok:1,
+       why:`Correct. Length = 2x + ${p.k}, and area = width × length.`},
+      {h:M(`2${x}(${x} ${PL} ${p.k})${EQ}${p.A}`),tag:"translate",
+       why:`This doubles the whole of (x + ${p.k}). “${p.k} more than twice the width” is 2x + ${p.k}, and the width is only x.`},
+      {h:M(`2${x} ${PL} 2(2${x} ${PL} ${p.k})${EQ}${p.A}`),tag:"perimeter",
+       why:`That is the perimeter. The question gives the area, so multiply width by length.`},
+      {h:M(`${x}(2${x} ${MN} ${p.k})${EQ}${p.A}`),tag:"direction",
+       why:`“${p.k} more than” means add ${p.k}, so length = 2x + ${p.k}, not 2x − ${p.k}.`}
+    ],
+    hint:`Write the length in terms of x first. Does the question give the area or the perimeter?`,
+    expl:`Length = 2x + ${p.k}, so x(2x + ${p.k}) = ${p.A}. Solving gives width = ${p.ans} cm (reject the negative root).`,
+    insight:`Translate the words in order: “twice its width” = 2x, then “${p.k} more” = + ${p.k}. Reject a negative length.`
+  })},
+{ id:"W5", t:0, name:"Right-angled triangle",
+  vers:[{m:1,k:1,ans:4},{m:7,k:1,ans:12},{m:7,k:2,ans:15}],
+  gen:p=>{
+    const a=`(${x} ${MN} ${p.m})`, h=`(${x} ${PL} ${p.k})`;
+    return {
+    q:`A right-angled triangle has shorter sides ${M(x)} cm and ${M(`(${x} ${MN} ${p.m})`)} cm, and its longest side is ${M(`(${x} ${PL} ${p.k})`)} cm. Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(x)}${PL}${sq(a)}${EQ}${sq(h)}`),ok:1,
+       why:`Correct. The two shorter sides squared add up to the longest side squared.`},
+      {h:M(`${sq(h)}${PL}${sq(a)}${EQ}${sq(x)}`),tag:"hyp",
+       why:`The hypotenuse is the LONGEST side, (x + ${p.k}). It must be on its own on one side.`},
+      {h:M(`${sq(x)}${PL}${sq(a)}${EQ}${sq(x)} ${PL} ${p.k*p.k}`),tag:"binsq",
+       why:`(x + ${p.k})² is x² + ${2*p.k}x + ${p.k*p.k}, not x² + ${p.k*p.k}. The middle term is missing.`},
+      {h:M(`${sq(x)}${PL}${sq(a)}${EQ}${x} ${PL} ${p.k}`),tag:"sqone",
+       why:`Pythagoras squares all three sides. The hypotenuse has not been squared here.`}
+    ],
+    hint:`Which side is the hypotenuse? Pythagoras: (short)² + (short)² = (longest)².`,
+    expl:`x² + (x − ${p.m})² = (x + ${p.k})². Expanding and solving gives x = ${p.ans}, so the sides are ${p.ans}, ${p.ans-p.m} and ${p.ans+p.k} cm.`,
+    insight:`Expand (x + a)² as x² + 2ax + a². Check the answer makes every side positive.`
+  };}},
+
+/* ===== FORMULAE ===== */
+{ id:"F1", t:1, name:"Square root formula: first step",
+  vers:[{c:2,a:1,b:3},{c:3,a:5,b:2},{c:4,a:3,b:1}],
+  gen:p=>{
+    const nu=`${p.c}${x} ${PL} ${p.a}`, de=`${x} ${MN} ${p.b}`;
+    return {
+    q:`Make ${M(x)} the subject of ${M(`${y}${EQ}${R(F(nu,de))}`)}. Which is a valid FIRST step?`,
+    opts:[
+      {h:M(`${sq(y)}${EQ}${F(nu,de)}`),ok:1,
+       why:`Correct. Square BOTH sides to remove the square root.`},
+      {h:M(`${y}${EQ}${F(nu,de)}`),tag:"sqone",
+       why:`The root was removed from the right side, but the left side was not squared. Both sides must be squared.`},
+      {h:M(`${R(y)}${EQ}${F(nu,de)}`),tag:"inverse",
+       why:`The inverse of a square root is squaring, not square-rooting the other side.`},
+      {h:M(`${y}(${de})${EQ}${R(nu)}`),tag:"sqone",
+       why:`The denominator was moved out of the root without its square root. That changes the formula.`}
+    ],
+    hint:`What undoes a square root? Whatever you do to one side, do to the whole of the other side.`,
+    expl:`Squaring both sides: y² = (${p.c}x + ${p.a})/(x − ${p.b}). Next, multiply both sides by (x − ${p.b}).`,
+    insight:`When x is inside a root, isolate the root and square both sides first. Then clear the fraction.`
+  };}},
+{ id:"F2", t:1, name:"After squaring: next step",
+  vers:[{c:2,a:1,b:3},{c:3,a:5,b:2},{c:4,a:3,b:1}],
+  gen:p=>({
+    q:`Making ${M(x)} the subject, a student reaches ${M(`${sq(y)}(${x} ${MN} ${p.b})${EQ}${p.c}${x} ${PL} ${p.a}`)}. Which is a valid NEXT step?`,
+    opts:[
+      {h:M(`${x}${sq(y)} ${MN} ${p.b}${sq(y)}${EQ}${p.c}${x} ${PL} ${p.a}`),ok:1,
+       why:`Correct. y² multiplies BOTH terms in the bracket.`},
+      {h:M(`${x}${sq(y)} ${MN} ${p.b}${EQ}${p.c}${x} ${PL} ${p.a}`),tag:"expand",
+       why:`Only x was multiplied by y². The −${p.b} must also be multiplied: −${p.b}y².`},
+      {h:M(`${x}${sq(y)} ${MN} ${p.b}${sq(y)} ${PL} ${p.c}${x}${EQ}${p.a}`),tag:"sign",
+       why:`Moving ${p.c}x to the left changes its sign: it should be −${p.c}x.`},
+      {h:M(`${x} ${MN} ${p.b}${EQ}${p.c}${x} ${PL} ${p.a} ${MN} ${sq(y)}`),tag:"inverse",
+       why:`y² is multiplying the bracket, so you would divide by it, not subtract it.`}
+    ],
+    hint:`Expand the bracket on the left. Every term inside gets multiplied.`,
+    expl:`Expand: xy² − ${p.b}y² = ${p.c}x + ${p.a}. Then collect x terms: xy² − ${p.c}x = ${p.a} + ${p.b}y², factorise: x(y² − ${p.c}) = ${p.a} + ${p.b}y².`,
+    insight:`When x appears twice, expand, collect all x terms on one side, factorise x out, then divide.`
+  })},
+{ id:"F3", t:1, name:"Square in formula: ± answer",
+  vers:[{P:"p",A:"a",K:"k",c:3},{P:"m",A:"n",K:"r",c:5},{P:"E",A:"h",K:"w",c:2}],
+  gen:p=>{
+    const P=v(p.P),A=v(p.A),K=v(p.K);
+    return {
+    q:`Make ${M(x)} the subject of ${M(`${P}${EQ}${A} ${PL} ${F(`${p.c}${sq(x)}`,K)}`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${x}${EQ}±${R(F(`${K}(${P} ${MN} ${A})`,p.c))}`),ok:1,
+       why:`Correct. Subtract ${p.A}, multiply by ${p.K}, divide by ${p.c}, then square-root with ±.`},
+      {h:M(`${x}${EQ}${R(F(`${K}(${P} ${MN} ${A})`,p.c))}`),tag:"pm",
+       why:`Square-rooting gives two answers. Without ± the negative value of x is lost.`},
+      {h:M(`${x}${EQ}±${R(F(`${K}(${P} ${PL} ${A})`,p.c))}`),tag:"sign",
+       why:`${p.A} is added on the right, so it moves across as −${p.A}, giving ${p.P} − ${p.A}.`},
+      {h:M(`${x}${EQ}±${R(F(`${K}${P} ${MN} ${A}`,p.c))}`),tag:"bracket",
+       why:`${p.K} must multiply all of (${p.P} − ${p.A}), not just ${p.P}. A bracket is needed.`}
+    ],
+    hint:`Undo in reverse order: the + ${p.A} first, then the ÷ ${p.K} and × ${p.c}, and the square last.`,
+    expl:`${p.P} − ${p.A} = ${p.c}x²/${p.K} → ${p.K}(${p.P} − ${p.A}) = ${p.c}x² → x² = ${p.K}(${p.P} − ${p.A})/${p.c} → x = ±√(${p.K}(${p.P} − ${p.A})/${p.c}).`,
+    insight:`If you square-root to find the subject, write ± unless the question says the quantity is positive.`
+  };}},
+{ id:"F4", t:1, name:"Collect x terms",
+  vers:[
+    {L:["a","c"],R:["b","d"],sL:-1,sR:1},
+    {L:["p","q"],R:["r","s"],sL:1,sR:-1},
+    {L:["m","n"],R:["k","t"],sL:-1,sR:1}],
+  gen:p=>{
+    const [a,c]=p.L.map(v),[b,d]=p.R.map(v);
+    const sgn=s=>s<0?MN:PL;
+    const lhs=`${a}${x}${sgn(p.sL)}${c}`, rhs=`${b}${x}${sgn(p.sR)}${d}`;
+    let O;
+    if(p.sL<0){ // ax - c = bx + d -> x = (c+d)/(a-b)
+      O=[
+        {h:M(`${x}${EQ}${F(`${c} ${PL} ${d}`,`${a} ${MN} ${b}`)}`),ok:1,
+         why:`Correct. ${p.L[0]}x − ${p.R[0]}x = ${p.L[1]} + ${p.R[1]}, so x(${p.L[0]} − ${p.R[0]}) = ${p.L[1]} + ${p.R[1]}.`},
+        {h:M(`${x}${EQ}${F(`${d} ${MN} ${c}`,`${a} ${MN} ${b}`)}`),tag:"sign",
+         why:`−${p.L[1]} moves to the right as +${p.L[1]}, not −${p.L[1]}.`},
+        {h:M(`${x}${EQ}${F(`${c} ${PL} ${d}`,`${a} ${PL} ${b}`)}`),tag:"sign",
+         why:`+${p.R[0]}x moves to the left as −${p.R[0]}x, so the factor is (${p.L[0]} − ${p.R[0]}).`},
+        {h:M(`${x}${EQ}${F(`${c} ${PL} ${d}`,a)} ${MN} ${b}`),tag:"bracket",
+         why:`You must divide by the whole of (${p.L[0]} − ${p.R[0]}), not by ${p.L[0]} and then subtract ${p.R[0]}.`}
+      ];
+    } else { // px + q = rx - s -> x = (q+s)/(r-p)
+      O=[
+        {h:M(`${x}${EQ}${F(`${c} ${PL} ${d}`,`${b} ${MN} ${a}`)}`),ok:1,
+         why:`Correct. ${p.L[1]} + ${p.R[1]} = ${p.R[0]}x − ${p.L[0]}x, so x(${p.R[0]} − ${p.L[0]}) = ${p.L[1]} + ${p.R[1]}.`},
+        {h:M(`${x}${EQ}${F(`${d} ${MN} ${c}`,`${b} ${MN} ${a}`)}`),tag:"sign",
+         why:`+${p.L[1]} moves across as −${p.L[1]}. Check the signs of both constants again.`},
+        {h:M(`${x}${EQ}${F(`${c} ${PL} ${d}`,`${b} ${PL} ${a}`)}`),tag:"sign",
+         why:`Moving ${p.L[0]}x across changes its sign, so the factor is (${p.R[0]} − ${p.L[0]}).`},
+        {h:M(`${x}${EQ}${F(`${c} ${PL} ${d}`,b)} ${MN} ${a}`),tag:"bracket",
+         why:`Divide by the whole of (${p.R[0]} − ${p.L[0]}), not by ${p.R[0]} and then subtract ${p.L[0]}.`}
+      ];
+    }
+    return {
+      q:`Make ${M(x)} the subject of ${M(`${lhs}${EQ}${rhs}`)}. Which is the correct answer?`,
+      opts:O,
+      hint:`Get all the x terms on one side and everything else on the other. Then factorise x out.`,
+      expl:`Collect x terms, factorise x out of them, then divide by the whole bracket.`,
+      insight:`x appearing twice is the signal to collect, factorise, divide. The divisor is the whole bracket.`
+    };}},
+
+/* ===== SOLVING QUADRATICS ===== */
+{ id:"S1", t:2, name:"Solve by factorising",
+  vers:[
+    {b:-1,c:12,r:[4,-3],pair:[6,-2],z:[12,13]},
+    {b:2,c:15,r:[3,-5],pair:[1,-15],z:[15,13]},
+    {b:-5,c:14,r:[7,-2],pair:[14,-1],z:[14,19]}],
+  gen:p=>{
+    const bx = p.b===-1?`${MN}${x}`: p.b===1?`${PL}${x}`: (p.b<0?`${MN}${-p.b}${x}`:`${PL}${p.b}${x}`);
+    const n=k=>k<0?`${MI}${-k}`:`${k}`;
+    const pr=(a,b)=>M(`${x}${EQ}${n(a)}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${n(b)}`);
+    return {
+    q:`Solve ${M(`${sq(x)}${bx}${EQ}${p.c}`)}.`,
+    opts:[
+      {h:pr(p.r[0],p.r[1]),ok:1,
+       why:`Correct. Rearrange to x² ${p.b<0?"−":"+"} ${Math.abs(p.b)===1?"":Math.abs(p.b)}x − ${p.c} = 0, then (x ${p.r[0]>0?"−":"+"} ${Math.abs(p.r[0])})(x ${p.r[1]>0?"−":"+"} ${Math.abs(p.r[1])}) = 0.`},
+      {h:pr(-p.r[0],-p.r[1]),tag:"roots",
+       why:`Right factors, wrong signs. If (x ${p.r[0]>0?"−":"+"} ${Math.abs(p.r[0])}) = 0, then x = ${n(p.r[0])}.`},
+      {h:pr(p.pair[0],p.pair[1]),tag:"pair",
+       why:`These multiply to −${p.c}, but they add to ${p.pair[0]+p.pair[1]}. The two solutions must add to ${p.r[0]+p.r[1]}.`},
+      {h:pr(p.z[0],p.z[1]),tag:"zero",
+       why:`This sets each factor of x(x ${p.b<0?"−":"+"} ${Math.abs(p.b)}) equal to ${p.c}. That only works when the right side is 0.`}
+    ],
+    hint:`Move ${p.c} across so that one side is 0, then find two numbers that multiply to −${p.c} and add to ${p.b}.`,
+    expl:`x² ${p.b<0?"−":"+"} ${Math.abs(p.b)===1?"":Math.abs(p.b)}x − ${p.c} = 0, factorised into two brackets, then each bracket = 0 gives x = ${n(p.r[0])} or x = ${n(p.r[1])}.`,
+    insight:`Rearrange to … = 0 before factorising. If (x − a)(x + b) = 0, then x = a or x = −b.`
+  };}},
+{ id:"S2", t:2, name:"x² = kx",
+  vers:[{k:9,r:3},{k:16,r:4},{k:25,r:5}],
+  gen:p=>({
+    q:`Solve ${M(`${sq(x)}${EQ}${p.k}${x}`)}.`,
+    opts:[
+      {h:M(`${x}${EQ}0&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${p.k}`),ok:1,
+       why:`Correct. x² − ${p.k}x = 0 → x(x − ${p.k}) = 0.`},
+      {h:M(`${x}${EQ}${p.k}&nbsp;&nbsp;only`),tag:"divx",
+       why:`Dividing both sides by x throws away the solution x = 0. Factorise instead.`},
+      {h:M(`${x}${EQ}${p.r}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${p.r}`),tag:"misread",
+       why:`That solves x² = ${p.k}. Here the right side is ${p.k}x, not ${p.k}.`},
+      {h:M(`${x}${EQ}0&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${p.k}`),tag:"roots",
+       why:`From (x − ${p.k}) = 0 you get x = ${p.k}, not −${p.k}.`}
+    ],
+    hint:`Never divide by x. Bring everything to one side and take out a common factor.`,
+    expl:`x² − ${p.k}x = 0, so x(x − ${p.k}) = 0, giving x = 0 or x = ${p.k}.`,
+    insight:`Dividing by an unknown can lose a solution. Factorise, then set each factor to zero.`
+  })},
+{ id:"S3", t:2, name:"Reject the negative root",
+  vers:[
+    {b:3,c:40,r:5,n:-8,pair:[4,-10]},
+    {b:2,c:48,r:6,n:-8,pair:[4,-12]},
+    {b:4,c:45,r:5,n:-9,pair:[3,-15]}],
+  gen:p=>{
+    const o=(a,b)=>M(`${x}${EQ}${a}, &nbsp;reject&nbsp; ${x}${EQ}${MI}${b}`);
+    return {
+    q:`The width ${M(x)} cm of a rectangular tile satisfies ${M(`${sq(x)}${PL}${p.b}${x} ${MN} ${p.c}${EQ}0`)}. Which is the correct conclusion?`,
+    opts:[
+      {h:o(p.r,-p.n),ok:1,
+       why:`Correct. (x − ${p.r})(x + ${-p.n}) = 0 gives ${p.r} or −${-p.n}, and a width cannot be negative.`},
+      {h:M(`${x}${EQ}${p.r}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${-p.n}`),tag:"reject",
+       why:`Both roots solve the equation, but a width of −${-p.n} cm is impossible. You must reject it.`},
+      {h:o(-p.n,p.r),tag:"roots",
+       why:`Signs are swapped. (x + ${-p.n}) = 0 gives x = −${-p.n}, and (x − ${p.r}) = 0 gives x = ${p.r}.`},
+      {h:o(p.pair[0],-p.pair[1]),tag:"pair",
+       why:`${p.pair[0]} and ${-p.pair[1]} multiply to ${p.c} but the factors add to ${-p.pair[1]-p.pair[0]}, not ${p.b}.`}
+    ],
+    hint:`Factorise first. Then ask: can a width be negative?`,
+    expl:`(x − ${p.r})(x + ${-p.n}) = 0, so x = ${p.r} or x = −${-p.n}. Width > 0, so x = ${p.r}.`,
+    insight:`In a word problem, state the rejected root and the reason, e.g. “x = −${-p.n} (rejected, since width > 0)”. Markers look for it.`
+  };}}
+];
+
+/* ---------- extra questions (W6–W15, F5–F12, S4–S9) ---------- */
+const hrs = Mn => Mn%60===0 ? `${Mn/60}` : fracNum(Mn,60);
+const sn = k => k<0?`${MI}${-k}`:`${k}`;                       // signed number
+const rf = (num,den) => { const g=gcd(Math.abs(num),den); num/=g; den/=g;
+  return den===1 ? sn(num) : `${num<0?MI:""}${F(Math.abs(num),den)}`; };
+const pmx = (k,unit) => k===0?"":(k<0?`${MN}${-k}${unit||""}`:`${PL}${k}${unit||""}`);
+const or2 = (a,b) => M(`${x}${EQ}${a}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${b}`);
+Object.assign(SKILL,{
+  product:"“Product” means multiply, “sum” means add",
+  rate:"Work problems: add rates (1/time), not times",
+  recip:"The reciprocal of x is 1/x",
+  border:"A border adds its width on BOTH sides",
+  halfper:"Length + width = half the perimeter",
+  future:"Adding the years to EACH person's age",
+  current:"Upstream speed x − c, downstream speed x + c",
+  total:"“Total time” means add the times",
+  diag:"The diagonal needs Pythagoras, not area",
+  rootsum:"√(a − b) is not √a − √b",
+  recipsolve:"Taking the reciprocal at the end",
+  sqroot:"Square-rooting at the end",
+  lead:"With (2x − 3) = 0, x = 3/2, not 3",
+  repeat:"A perfect square has one repeated root",
+  avgspeed:"Work out each stage's time separately (don't average speeds)",
+  halfbase:"Triangle area = \u00bd \u00d7 base \u00d7 height",
+  volume:"Volume = base area \u00d7 height",
+  double:"Dividing by 2 when each pair is counted twice",
+  others:"Each team plays x \u2212 1 others, not itself",
+  sqsum:"Sum of squares is not the square of the sum",
+  count:"Using the number actually sold",
+  region:"Frame or border area = outer \u2212 inner"
+});
+
+BANK.push(
+/* ===== more WORD PROBLEMS ===== */
+{ id:"W6", t:0, name:"Consecutive odd integers: product",
+  vers:[{N:63,ans:7},{N:143,ans:11},{N:195,ans:13}],
+  gen:p=>({
+    q:`The product of two consecutive positive odd integers is ${p.N}. Let the smaller integer be ${M(x)}. Which equation is correct?`,
+    opts:[
+      {h:M(`${x}(${x} ${PL} 2)${EQ}${p.N}`),ok:1,f:x=>x*(x+2)-p.N,
+       why:`Correct. Consecutive odd integers differ by 2, and “product” means multiply.`},
+      {h:M(`${x}(${x} ${PL} 1)${EQ}${p.N}`),tag:"consec",f:x=>x*(x+1)-p.N,
+       why:`x and x + 1 cannot both be odd. The next odd integer after x is x + 2.`},
+      {h:M(`${x} ${PL} (${x} ${PL} 2)${EQ}${p.N}`),tag:"product",f:x=>2*x+2-p.N,
+       why:`That is the sum of the two integers. “Product” means multiply them.`},
+      {h:M(`${sq(x)} ${PL} 2${EQ}${p.N}`),tag:"expand",f:x=>x*x+2-p.N,
+       why:`x(x + 2) expands to x² + 2x, not x² + 2. The 2 must be multiplied by x too.`}
+    ],
+    hint:`What is the gap between 7 and 9? What does “product” tell you to do?`,
+    expl:`x(x + 2) = ${p.N}, so x² + 2x − ${p.N} = 0. Solving gives x = ${p.ans}, so the integers are ${p.ans} and ${p.ans+2}.`,
+    insight:`Reject the negative root, because the question says positive integers. State it: “x = −${p.ans+2} (rejected)”.`
+  })},
+{ id:"W7", t:0, name:"Van: slower return trip",
+  vers:[{D:60,s:20,Mn:30,ans:60},{D:40,s:10,Mn:12,ans:50},{D:90,s:10,Mn:45,ans:40}],
+  gen:p=>{
+    const H=hrs(p.Mn), xm=`${x} ${MN} ${p.s}`, xp=`${x} ${PL} ${p.s}`;
+    return {
+    q:`A van travels ${p.D} km at ${M(x)} km/h. On the return trip along the same road its speed is ${p.s} km/h lower, and the trip takes ${p.Mn} minutes longer. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.D,xm)}${MN}${F(p.D,x)}${EQ}${H}`),ok:1,f:x=>p.D/(x-p.s)-p.D/x-p.Mn/60,
+       why:`Correct. The slower return trip takes longer: (return time) − (outward time) = ${p.Mn}/60 h.`},
+      {h:M(`${F(p.D,x)}${MN}${F(p.D,xm)}${EQ}${H}`),tag:"order",f:x=>p.D/x-p.D/(x-p.s)-p.Mn/60,
+       why:`The outward trip is faster, so its time is shorter. This left side is negative.`},
+      {h:M(`${F(p.D,xm)}${MN}${F(p.D,x)}${EQ}${p.Mn}`),tag:"units",f:x=>p.D/(x-p.s)-p.D/x-p.Mn,
+       why:`The times are in hours, but ${p.Mn} is in minutes. Use ${p.Mn}/60 h.`},
+      {h:M(`${F(p.D,x)}${MN}${F(p.D,xp)}${EQ}${H}`),tag:"direction",f:x=>p.D/x-p.D/(x+p.s)-p.Mn/60,
+       why:`“${p.s} km/h lower” means the return speed is x − ${p.s}, not x + ${p.s}.`}
+    ],
+    hint:`Time = distance ÷ speed. Which trip is slower, and so takes longer? Check the units.`,
+    expl:`Outward time ${p.D}/x h, return time ${p.D}/(x − ${p.s}) h, and the return takes ${p.Mn}/60 h longer. Solving gives x = ${p.ans} km/h.`,
+    insight:`Slower speed means longer time. Write (longer time) − (shorter time) = difference in hours.`
+  };}},
+{ id:"W8", t:0, name:"Two pipes filling a tank",
+  vers:[{k:3,T:2,ans:3},{k:8,T:3,ans:4},{k:5,T:6,ans:10}],
+  gen:p=>{
+    const xk=`${x} ${PL} ${p.k}`;
+    return {
+    q:`Pipe A alone fills a tank in ${M(x)} hours. Pipe B alone takes ${p.k} hours longer. Together they fill the tank in ${p.T} hours. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(1,x)}${PL}${F(1,xk)}${EQ}${F(1,p.T)}`),ok:1,f:x=>1/x+1/(x+p.k)-1/p.T,
+       why:`Correct. Each hour A fills 1/x of the tank and B fills 1/(x + ${p.k}). Together they fill 1/${p.T}.`},
+      {h:M(`${x} ${PL} (${xk})${EQ}${p.T}`),tag:"rate",f:x=>2*x+p.k-p.T,
+       why:`Adding the times would make working together slower than working alone. Add the parts of the tank filled per hour.`},
+      {h:M(`${F(1,x)}${PL}${F(1,xk)}${EQ}${p.T}`),tag:"rate",f:x=>1/x+1/(x+p.k)-p.T,
+       why:`The left side is the part of the tank filled per hour, so the right side must be 1/${p.T}, not ${p.T}.`},
+      {h:M(`${F(1,x)}${PL}${F(1,`${x} ${MN} ${p.k}`)}${EQ}${F(1,p.T)}`),tag:"direction",f:x=>1/x+1/(x-p.k)-1/p.T,
+       why:`B takes ${p.k} hours LONGER, so its time is x + ${p.k}.`}
+    ],
+    hint:`If a pipe takes x hours to fill the tank, what fraction of the tank does it fill in 1 hour?`,
+    expl:`Per hour: A fills 1/x, B fills 1/(x + ${p.k}), together 1/${p.T}. Solving gives x = ${p.ans}, so A takes ${p.ans} h and B takes ${p.ans+p.k} h.`,
+    insight:`In work problems, add RATES (1/time), never the times themselves.`
+  };}},
+{ id:"W9", t:0, name:"Sharing a bill",
+  vers:[{B:120,k:2,d:5,ans:6},{B:180,k:3,d:3,ans:12},{B:96,k:4,d:4,ans:8}],
+  gen:p=>{
+    const xk=`${x} ${PL} ${p.k}`;
+    return {
+    q:`${M(x)} friends share a bill of $${p.B} equally. If ${p.k} more friends had joined, each person would have paid $${p.d} less. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.B,x)}${MN}${F(p.B,xk)}${EQ}${p.d}`),ok:1,f:x=>p.B/x-p.B/(x+p.k)-p.d,
+       why:`Correct. Fewer people pay more each: (share with x) − (share with x + ${p.k}) = ${p.d}.`},
+      {h:M(`${F(p.B,xk)}${MN}${F(p.B,x)}${EQ}${p.d}`),tag:"order",f:x=>p.B/(x+p.k)-p.B/x-p.d,
+       why:`With more people each share is SMALLER, so this left side is negative.`},
+      {h:M(`${F(x,p.B)}${MN}${F(xk,p.B)}${EQ}${p.d}`),tag:"flip",f:x=>x/p.B-(x+p.k)/p.B-p.d,
+       why:`Each share is total ÷ number of people, not people ÷ total.`},
+      {h:M(`${F(p.B,x)}${MN}${F(p.B,`${x} ${MN} ${p.k}`)}${EQ}${p.d}`),tag:"direction",f:x=>p.B/x-p.B/(x-p.k)-p.d,
+       why:`${p.k} more friends means x + ${p.k} people, not x − ${p.k}.`}
+    ],
+    hint:`Each share = total bill ÷ number of people. Which group pays more each?`,
+    expl:`Share now $${p.B}/x, share with more friends $${p.B}/(x + ${p.k}). Difference = ${p.d}. Solving gives x = ${p.ans} friends.`,
+    insight:`Write (bigger share) − (smaller share) = difference. Reject a negative number of people.`
+  };}},
+{ id:"W10", t:0, name:"Number and its reciprocal",
+  vers:[{a:8,b:3,ans:3},{a:15,b:4,ans:4},{a:24,b:5,ans:5}],
+  gen:p=>({
+    q:`A positive number exceeds its reciprocal by ${M(F(p.a,p.b))}. Let the number be ${M(x)}. Which equation is correct?`,
+    opts:[
+      {h:M(`${x} ${MN} ${F(1,x)}${EQ}${F(p.a,p.b)}`),ok:1,f:x=>x-1/x-p.a/p.b,
+       why:`Correct. “Exceeds by” means number − reciprocal = ${p.a}/${p.b}.`},
+      {h:M(`${F(1,x)} ${MN} ${x}${EQ}${F(p.a,p.b)}`),tag:"order",f:x=>1/x-x-p.a/p.b,
+       why:`The number is the bigger one, so x comes first: x − 1/x.`},
+      {h:M(`${F(1,`${x} ${MN} 1`)}${EQ}${F(p.a,p.b)}`),tag:"recip",f:x=>1/(x-1)-p.a/p.b,
+       why:`That is the reciprocal of (x − 1). The reciprocal of x is 1/x, a separate term.`},
+      {h:M(`${x} ${PL} ${F(1,x)}${EQ}${F(p.a,p.b)}`),tag:"translate",f:x=>x+1/x-p.a/p.b,
+       why:`“Exceeds by” is a difference, so subtract, not add.`}
+    ],
+    hint:`What is the reciprocal of x? “A exceeds B by d” means A − B = d.`,
+    expl:`x − 1/x = ${p.a}/${p.b}. Multiply by ${p.b}x: ${p.b}x² − ${p.a}x − ${p.b} = 0, giving x = ${p.ans} (reject the negative root).`,
+    insight:`Multiply every term by the LCD (here ${p.b}x) to clear fractions before solving.`
+  })},
+{ id:"W11", t:0, name:"Path around a square lawn",
+  vers:[{w:1,A:81,ans:7},{w:2,A:144,ans:8},{w:3,A:225,ans:9}],
+  gen:p=>({
+    q:`A square lawn of side ${M(x)} m has a path ${p.w} m wide all around it. The lawn and path together cover ${p.A} m². Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(`(${x} ${PL} ${2*p.w})`)}${EQ}${p.A}`),ok:1,f:x=>(x+2*p.w)**2-p.A,
+       why:`Correct. The path adds ${p.w} m on each side, so the big square has side x + ${2*p.w}.`},
+      {h:M(`${sq(`(${x} ${PL} ${p.w})`)}${EQ}${p.A}`),tag:"border",f:x=>(x+p.w)**2-p.A,
+       why:`The path is on BOTH sides, so the side grows by 2 × ${p.w} = ${2*p.w} m.`},
+      {h:M(`${sq(x)} ${PL} ${4*p.w*p.w}${EQ}${p.A}`),tag:"binsq",f:x=>x*x+4*p.w*p.w-p.A,
+       why:`(x + ${2*p.w})² = x² + ${4*p.w}x + ${4*p.w*p.w}. The middle term is missing.`},
+      {h:M(`4(${x} ${PL} ${2*p.w})${EQ}${p.A}`),tag:"perimeter",f:x=>4*(x+2*p.w)-p.A,
+       why:`That is the perimeter of the big square. The question gives the area.`}
+    ],
+    hint:`Sketch it. How much does the path add to the side, counting both ends?`,
+    expl:`Outer side = x + ${2*p.w}, so (x + ${2*p.w})² = ${p.A}. Then x + ${2*p.w} = ${Math.sqrt(p.A)} (reject −${Math.sqrt(p.A)}), so x = ${p.ans} m.`,
+    insight:`A border of width w around a shape adds 2w to each dimension.`
+  })},
+{ id:"W12", t:0, name:"Rectangle: perimeter and area",
+  vers:[{P:22,A:30,ans:5},{P:26,A:40,ans:5},{P:30,A:56,ans:7}],
+  gen:p=>{ const H=p.P/2; return {
+    q:`A rectangle has a perimeter of ${p.P} cm and an area of ${p.A} cm². Taking the width as ${M(x)} cm, which equation is correct?`,
+    opts:[
+      {h:M(`${x}(${H} ${MN} ${x})${EQ}${p.A}`),ok:1,f:x=>x*(H-x)-p.A,
+       why:`Correct. Length + width = ${p.P} ÷ 2 = ${H}, so length = ${H} − x.`},
+      {h:M(`${x}(${p.P} ${MN} ${x})${EQ}${p.A}`),tag:"halfper",f:x=>x*(p.P-x)-p.A,
+       why:`${p.P} is the whole perimeter, which includes TWO lengths and two widths. Length + width = ${H}.`},
+      {h:M(`${x}(${p.P} ${MN} 2${x})${EQ}${p.A}`),tag:"halfper",f:x=>x*(p.P-2*x)-p.A,
+       why:`${p.P} − 2x is both lengths together. One length is half of that: ${H} − x.`},
+      {h:M(`${x}(${H} ${MN} ${x})${EQ}${p.P}`),tag:"perimeter",f:x=>x*(H-x)-p.P,
+       why:`x(${H} − x) is the AREA, so it should equal ${p.A}, not the perimeter.`}
+    ],
+    hint:`Perimeter = 2 × (length + width). So what is length + width?`,
+    expl:`Length = ${H} − x, so x(${H} − x) = ${p.A}. This gives x = ${p.ans} or ${H-p.ans}: the sides are ${p.ans} cm and ${H-p.ans} cm.`,
+    insight:`From a perimeter, halve first: length + width = P/2. Both roots can be valid here: they are the width and the length.`
+  };}},
+{ id:"W13", t:0, name:"Ages in the future",
+  vers:[{k:3,n:2,N:130,ans:8},{k:4,n:3,N:96,ans:5},{k:2,n:5,N:255,ans:10}],
+  gen:p=>({
+    q:`Lina is ${p.k} years older than her brother. In ${p.n} years' time, the product of their ages will be ${p.N}. Taking the brother's age now as ${M(x)} years, which equation is correct?`,
+    opts:[
+      {h:M(`(${x} ${PL} ${p.n})(${x} ${PL} ${p.k+p.n})${EQ}${p.N}`),ok:1,f:x=>(x+p.n)*(x+p.k+p.n)-p.N,
+       why:`Correct. In ${p.n} years: brother x + ${p.n}, Lina x + ${p.k} + ${p.n} = x + ${p.k+p.n}.`},
+      {h:M(`(${x} ${PL} ${p.n})(${x} ${PL} ${p.k})${EQ}${p.N}`),tag:"future",f:x=>(x+p.n)*(x+p.k)-p.N,
+       why:`Lina also gets ${p.n} years older. Her future age is x + ${p.k} + ${p.n}, not x + ${p.k}.`},
+      {h:M(`${x}(${x} ${PL} ${p.k}) ${PL} ${p.n}${EQ}${p.N}`),tag:"future",f:x=>x*(x+p.k)+p.n-p.N,
+       why:`Add ${p.n} years to EACH age before multiplying, not to the product.`},
+      {h:M(`(${x} ${PL} ${p.n})(${x} ${pmx(p.n-p.k)})${EQ}${p.N}`),tag:"direction",f:x=>(x+p.n)*(x+p.n-p.k)-p.N,
+       why:`Lina is OLDER, so her age now is x + ${p.k}, not x − ${p.k}.`}
+    ],
+    hint:`Write both ages NOW, then add ${p.n} to each.`,
+    expl:`Future ages: x + ${p.n} and x + ${p.k+p.n}. Their product is ${p.N}. Solving gives x = ${p.ans}: the brother is ${p.ans} now and Lina is ${p.ans+p.k}.`,
+    insight:`Make an age table (now | in ${p.n} years) before writing the equation. Reject a negative age.`
+  })},
+{ id:"W14", t:0, name:"Boat with a current",
+  vers:[{c:2,D:15,T:4,ans:8},{c:2,D:24,T:5,ans:10},{c:3,D:45,T:8,ans:12}],
+  gen:p=>{
+    const up=`${x} ${MN} ${p.c}`, dn=`${x} ${PL} ${p.c}`;
+    return {
+    q:`A boat travels at ${M(x)} km/h in still water. The river flows at ${p.c} km/h. The boat goes ${p.D} km upstream and then ${p.D} km back downstream, taking ${p.T} hours in total. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.D,up)}${PL}${F(p.D,dn)}${EQ}${p.T}`),ok:1,f:x=>p.D/(x-p.c)+p.D/(x+p.c)-p.T,
+       why:`Correct. Upstream speed x − ${p.c}, downstream x + ${p.c}, and the two times add to ${p.T} h.`},
+      {h:M(`${F(p.D,x)}${PL}${F(p.D,x)}${EQ}${p.T}`),tag:"current",f:x=>2*p.D/x-p.T,
+       why:`This ignores the current. Against it the speed is x − ${p.c}; with it, x + ${p.c}.`},
+      {h:M(`${F(p.D,up)}${MN}${F(p.D,dn)}${EQ}${p.T}`),tag:"total",f:x=>p.D/(x-p.c)-p.D/(x+p.c)-p.T,
+       why:`${p.T} hours is the TOTAL time, so add the two times. Subtracting gives the difference.`},
+      {h:M(`${F(up,p.D)}${PL}${F(dn,p.D)}${EQ}${p.T}`),tag:"flip",f:x=>(x-p.c)/p.D+(x+p.c)/p.D-p.T,
+       why:`Speed ÷ distance is not time. Time = distance ÷ speed.`}
+    ],
+    hint:`Does the current help or slow the boat going upstream? Time = distance ÷ speed.`,
+    expl:`Upstream time ${p.D}/(x − ${p.c}), downstream time ${p.D}/(x + ${p.c}), total ${p.T}. Solving gives x = ${p.ans} km/h.`,
+    insight:`Upstream: x − c. Downstream: x + c. Reject any root that makes the upstream speed zero or negative.`
+  };}},
+{ id:"W15", t:0, name:"Rectangle diagonal",
+  vers:[{k:2,d:10,ans:6},{k:7,d:13,ans:5},{k:3,d:15,ans:9}],
+  gen:p=>({
+    q:`A rectangle is ${M(x)} cm wide, and its length is ${p.k} cm more than its width. Its diagonal is ${p.d} cm. Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(x)}${PL}${sq(`(${x} ${PL} ${p.k})`)}${EQ}${sq(p.d)}`),ok:1,f:x=>x*x+(x+p.k)**2-p.d*p.d,
+       why:`Correct. The diagonal is the hypotenuse of a right-angled triangle with sides x and x + ${p.k}.`},
+      {h:M(`${sq(x)}${PL}${sq(`(${x} ${PL} ${p.k})`)}${EQ}${p.d}`),tag:"sqone",f:x=>x*x+(x+p.k)**2-p.d,
+       why:`Pythagoras squares all three sides. The diagonal ${p.d} must be squared too.`},
+      {h:M(`${sq(x)}${PL}${sq(x)} ${PL} ${p.k*p.k}${EQ}${sq(p.d)}`),tag:"binsq",f:x=>2*x*x+p.k*p.k-p.d*p.d,
+       why:`(x + ${p.k})² = x² + ${2*p.k}x + ${p.k*p.k}. The middle term ${2*p.k}x is missing.`},
+      {h:M(`${x}(${x} ${PL} ${p.k})${EQ}${sq(p.d)}`),tag:"diag",f:x=>x*(x+p.k)-p.d*p.d,
+       why:`x(x + ${p.k}) is the area. The diagonal comes from Pythagoras, not from the area.`}
+    ],
+    hint:`The diagonal cuts the rectangle into two right-angled triangles.`,
+    expl:`x² + (x + ${p.k})² = ${p.d*p.d}. Solving gives x = ${p.ans}, so the rectangle is ${p.ans} cm by ${p.ans+p.k} cm.`,
+    insight:`Width, length and diagonal form a right-angled triangle: w² + l² = d².`
+  })},
+
+/* ===== WORD PROBLEMS W16–W24 ===== */
+{ id:"W16", t:0, name:"Two-stage bike ride",
+  vers:[{A:30,B:12,s:3,T:3,ans:15},{A:24,B:10,s:2,T:3,ans:12},{A:40,B:18,s:4,T:7,ans:10}],
+  gen:p=>{ const xm=`${x} ${MN} ${p.s}`; return {
+    q:`Sam cycles ${p.A} km at ${M(x)} km/h, then a further ${p.B} km at ${p.s} km/h slower. The whole ride takes ${p.T} hours. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.A,x)}${PL}${F(p.B,xm)}${EQ}${p.T}`),ok:1,f:x=>p.A/x+p.B/(x-p.s)-p.T,
+       why:`Correct. Time for each stage = distance ÷ its own speed, and the two times add to ${p.T} h.`},
+      {h:M(`${F(p.A+p.B,`2${x} ${MN} ${p.s}`)}${EQ}${p.T}`),tag:"avgspeed",f:x=>(p.A+p.B)/(2*x-p.s)-p.T,
+       why:`You can't add the distances and divide by the added speeds. Work out each stage's time separately.`},
+      {h:M(`${p.A}${x} ${PL} ${p.B}(${xm})${EQ}${p.T}`),tag:"flip",f:x=>p.A*x+p.B*(x-p.s)-p.T,
+       why:`Distance × speed is not time. Time = distance ÷ speed.`},
+      {h:M(`${F(p.A,x)}${PL}${F(p.B,`${x} ${PL} ${p.s}`)}${EQ}${p.T}`),tag:"direction",f:x=>p.A/x+p.B/(x+p.s)-p.T,
+       why:`“${p.s} km/h slower” means x − ${p.s}, not x + ${p.s}.`}
+    ],
+    hint:`Find the time for EACH stage, then add them.`,
+    expl:`${p.A}/x + ${p.B}/(x − ${p.s}) = ${p.T}. Solving gives x = ${p.ans} km/h (reject any root that makes a speed zero or negative).`,
+    insight:`Total time = sum of stage times. Never average the speeds.`
+  };}},
+{ id:"W17", t:0, name:"Fraction plus its reciprocal",
+  vers:[{n:2,k:3,a:29,b:10},{n:3,k:1,a:25,b:12},{n:2,k:1,a:13,b:6}],
+  gen:p=>{ const xk=`${x} ${PL} ${p.k}`; return {
+    q:`A fraction has numerator ${M(x)} and a denominator ${p.k} more than its numerator. The sum of the fraction and its reciprocal is ${M(F(p.a,p.b))}. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(x,xk)}${PL}${F(xk,x)}${EQ}${F(p.a,p.b)}`),ok:1,f:x=>x/(x+p.k)+(x+p.k)/x-p.a/p.b,
+       why:`Correct. The fraction is x/(x + ${p.k}); its reciprocal is the same fraction turned upside down.`},
+      {h:M(`${F(x,xk)}${PL}${F(1,x)}${EQ}${F(p.a,p.b)}`),tag:"recip",f:x=>x/(x+p.k)+1/x-p.a/p.b,
+       why:`The reciprocal of the FRACTION is (x + ${p.k})/x, not the reciprocal of its numerator.`},
+      {h:M(`${F(xk,x)}${MN}${F(x,xk)}${EQ}${F(p.a,p.b)}`),tag:"product",f:x=>(x+p.k)/x-x/(x+p.k)-p.a/p.b,
+       why:`“Sum” means add the two, not subtract.`},
+      {h:M(`${F(x,`${x} ${MN} ${p.k}`)}${PL}${F(`${x} ${MN} ${p.k}`,x)}${EQ}${F(p.a,p.b)}`),tag:"direction",f:x=>x/(x-p.k)+(x-p.k)/x-p.a/p.b,
+       why:`The denominator is ${p.k} MORE than x, so it is x + ${p.k}.`}
+    ],
+    hint:`Write the fraction first. To get its reciprocal, swap top and bottom.`,
+    expl:`x/(x + ${p.k}) + (x + ${p.k})/x = ${p.a}/${p.b}. Solving gives x = ${p.n}, so the fraction is ${p.n}/${p.n+p.k}.`,
+    insight:`Reciprocal of a/b is b/a. Multiply through by the LCD to clear all fractions at once.`
+  };}},
+{ id:"W18", t:0, name:"Price rises, fewer boxes",
+  vers:[{P:120,n:2,c:2,ans:12},{P:180,n:3,c:3,ans:15},{P:200,n:5,c:2,ans:25}],
+  gen:p=>{ const xn=`${x} ${MN} ${p.n}`; return {
+    q:`A shop pays $${p.P} for ${M(x)} boxes. When the price of each box rises by $${p.c}, the same $${p.P} buys ${p.n} fewer boxes. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(p.P,xn)}${MN}${F(p.P,x)}${EQ}${p.c}`),ok:1,f:x=>p.P/(x-p.n)-p.P/x-p.c,
+       why:`Correct. Price per box = $${p.P} ÷ number of boxes. Fewer boxes means a higher price, ${p.c} more.`},
+      {h:M(`${F(p.P,x)}${MN}${F(p.P,xn)}${EQ}${p.c}`),tag:"order",f:x=>p.P/x-p.P/(x-p.n)-p.c,
+       why:`The new price is the HIGHER one, so ${p.P}/(x − ${p.n}) comes first.`},
+      {h:M(`${F(p.P,`${x} ${PL} ${p.n}`)}${MN}${F(p.P,x)}${EQ}${p.c}`),tag:"direction",f:x=>p.P/(x+p.n)-p.P/x-p.c,
+       why:`“${p.n} fewer boxes” means x − ${p.n}, not x + ${p.n}.`},
+      {h:M(`${F(xn,p.P)}${MN}${F(x,p.P)}${EQ}${p.c}`),tag:"flip",f:x=>(x-p.n)/p.P-x/p.P-p.c,
+       why:`Boxes ÷ money is not a price. Price per box = money ÷ boxes.`}
+    ],
+    hint:`Here x is the NUMBER of boxes. What is the price of one box?`,
+    expl:`Old price $${p.P}/x, new price $${p.P}/(x − ${p.n}), which is $${p.c} more. Solving gives x = ${p.ans} boxes.`,
+    insight:`Read what x stands for. If x is a quantity, the price is total ÷ x.`
+  };}},
+{ id:"W19", t:0, name:"Triangle: area",
+  vers:[{k:2,A:24,ans:6},{k:4,A:48,ans:8},{k:7,A:30,ans:5}],
+  gen:p=>({
+    q:`The base of a triangle is ${p.k} cm longer than its height, ${M(x)} cm. Its area is ${p.A} cm². Which equation is correct?`,
+    opts:[
+      {h:M(`${F(1,2)}${x}(${x} ${PL} ${p.k})${EQ}${p.A}`),ok:1,f:x=>x*(x+p.k)/2-p.A,
+       why:`Correct. Area of a triangle = ½ × base × height.`},
+      {h:M(`${x}(${x} ${PL} ${p.k})${EQ}${p.A}`),tag:"halfbase",f:x=>x*(x+p.k)-p.A,
+       why:`That is the area of a rectangle. A triangle is half of it: ½ × base × height.`},
+      {h:M(`${F(1,2)}${x}(${x} ${MN} ${p.k})${EQ}${p.A}`),tag:"direction",f:x=>x*(x-p.k)/2-p.A,
+       why:`The base is ${p.k} cm LONGER, so it is x + ${p.k}.`},
+      {h:M(`${F(1,2)}${sq(x)} ${PL} ${p.k}${EQ}${p.A}`),tag:"expand",f:x=>x*x/2+p.k-p.A,
+       why:`½x(x + ${p.k}) expands to ½x² + ${p.k/2}x. The ${p.k} must be multiplied by ½x too.`}
+    ],
+    hint:`Area of a triangle = ½ × base × height. Write the base in terms of x.`,
+    expl:`½x(x + ${p.k}) = ${p.A}, so x² + ${p.k}x − ${2*p.A} = 0. Solving gives height ${p.ans} cm and base ${p.ans+p.k} cm.`,
+    insight:`Multiply both sides by 2 first to clear the ½. Reject the negative root.`
+  })},
+{ id:"W20", t:0, name:"Open box from a square sheet",
+  vers:[{c:2,V:72,ans:10},{c:3,V:192,ans:14},{c:4,V:144,ans:14}],
+  gen:p=>({
+    q:`Squares of side ${p.c} cm are cut from the corners of a square card of side ${M(x)} cm. The sides are folded up to make an open box of volume ${p.V} cm³. Which equation is correct?`,
+    opts:[
+      {h:M(`${p.c}${sq(`(${x} ${MN} ${2*p.c})`)}${EQ}${p.V}`),ok:1,f:x=>p.c*(x-2*p.c)**2-p.V,
+       why:`Correct. The base is (x − ${2*p.c}) by (x − ${2*p.c}) and the height is ${p.c} cm.`},
+      {h:M(`${p.c}${sq(`(${x} ${MN} ${p.c})`)}${EQ}${p.V}`),tag:"border",f:x=>p.c*(x-p.c)**2-p.V,
+       why:`A square is cut from BOTH ends of each side, so the base side is x − 2 × ${p.c} = x − ${2*p.c}.`},
+      {h:M(`${sq(`(${x} ${MN} ${2*p.c})`)}${EQ}${p.V}`),tag:"volume",f:x=>(x-2*p.c)**2-p.V,
+       why:`That is only the base area. Volume = base area × height, and the height is ${p.c} cm.`},
+      {h:M(`${p.c}(${sq(x)} ${MN} ${4*p.c*p.c})${EQ}${p.V}`),tag:"binsq",f:x=>p.c*(x*x-4*p.c*p.c)-p.V,
+       why:`(x − ${2*p.c})² = x² − ${4*p.c}x + ${4*p.c*p.c}, not x² − ${4*p.c*p.c}.`}
+    ],
+    hint:`Sketch the net. How much is cut from each side? What becomes the height of the box?`,
+    expl:`Base side x − ${2*p.c}, height ${p.c}: ${p.c}(x − ${2*p.c})² = ${p.V}. So x − ${2*p.c} = ${Math.sqrt(p.V/p.c)} and x = ${p.ans} cm.`,
+    insight:`Volume of a box = length × width × height. Cutting from corners removes the cut size from BOTH ends.`
+  })},
+{ id:"W21", t:0, name:"Round-robin games",
+  vers:[{G:28,ans:8},{G:45,ans:10},{G:66,ans:12}],
+  gen:p=>({
+    q:`In a league, each of ${M(x)} teams plays every other team exactly once. ${p.G} games are played in total. Which equation is correct?`,
+    opts:[
+      {h:M(`${F(`${x}(${x} ${MN} 1)`,2)}${EQ}${p.G}`),ok:1,f:x=>x*(x-1)/2-p.G,
+       why:`Correct. Each team plays x − 1 others, and dividing by 2 stops each game being counted twice.`},
+      {h:M(`${x}(${x} ${MN} 1)${EQ}${p.G}`),tag:"double",f:x=>x*(x-1)-p.G,
+       why:`This counts every game twice: A v B and B v A are the same game. Divide by 2.`},
+      {h:M(`${F(`${x}(${x} ${PL} 1)`,2)}${EQ}${p.G}`),tag:"others",f:x=>x*(x+1)/2-p.G,
+       why:`A team doesn't play itself, so each team plays x − 1 others, not x + 1.`},
+      {h:M(`${F(sq(x),2)}${EQ}${p.G}`),tag:"others",f:x=>x*x/2-p.G,
+       why:`Each team plays x − 1 others, not x. A team can't play itself.`}
+    ],
+    hint:`How many games does ONE team play? Has each game been counted once or twice?`,
+    expl:`x(x − 1)/2 = ${p.G}, so x² − x − ${2*p.G} = 0. Solving gives x = ${p.ans} teams.`,
+    insight:`“Each pair once” problems (games, handshakes) use x(x − 1)/2.`
+  })},
+{ id:"W22", t:0, name:"Sum of squares of consecutive integers",
+  vers:[{S:25,ans:3},{S:113,ans:7},{S:221,ans:10}],
+  gen:p=>({
+    q:`The sum of the squares of two consecutive positive integers is ${p.S}. Let the smaller integer be ${M(x)}. Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(x)}${PL}${sq(`(${x} ${PL} 1)`)}${EQ}${p.S}`),ok:1,f:x=>x*x+(x+1)**2-p.S,
+       why:`Correct. Square each integer, then add the squares.`},
+      {h:M(`${sq(`(${x} ${PL} ${x} ${PL} 1)`)}${EQ}${p.S}`),tag:"sqsum",f:x=>(2*x+1)**2-p.S,
+       why:`That is the square of the sum. The question asks for the sum of the squares.`},
+      {h:M(`${sq(x)}${PL}${sq(x)} ${PL} 1${EQ}${p.S}`),tag:"binsq",f:x=>2*x*x+1-p.S,
+       why:`(x + 1)² = x² + 2x + 1. The middle term 2x is missing.`},
+      {h:M(`${sq(x)}${PL}${sq(`(${x} ${PL} 2)`)}${EQ}${p.S}`),tag:"consec",f:x=>x*x+(x+2)**2-p.S,
+       why:`Consecutive integers differ by 1. x + 2 would be for consecutive even or odd integers.`}
+    ],
+    hint:`Square first, then add? Or add first, then square? Read the order in the words.`,
+    expl:`x² + (x + 1)² = ${p.S} → 2x² + 2x − ${p.S-1} = 0. Solving gives x = ${p.ans}, so the integers are ${p.ans} and ${p.ans+1}.`,
+    insight:`“Sum of the squares” = a² + b². “Square of the sum” = (a + b)². They are different.`
+  })},
+{ id:"W23", t:0, name:"Shirts: cost and profit",
+  vers:[{P:120,n:2,c:3,R:120,ans:10},{P:200,n:4,c:5,R:240,ans:20},{P:90,n:1,c:5,R:100,ans:6}],
+  gen:p=>{ const xn=`(${x} ${MN} ${p.n})`; return {
+    q:`A trader buys ${M(x)} shirts for $${p.P} in total. ${p.n===1?"One shirt is":p.n+" shirts are"} damaged and not sold. She sells the rest at $${p.c} more than the cost price of each shirt and receives $${p.R}. Which equation is correct?`,
+    opts:[
+      {h:M(`${xn}(${F(p.P,x)} ${PL} ${p.c})${EQ}${p.R}`),ok:1,f:x=>(x-p.n)*(p.P/x+p.c)-p.R,
+       why:`Correct. Cost per shirt = ${p.P}/x, selling price = ${p.P}/x + ${p.c}, and x − ${p.n} shirts are sold.`},
+      {h:M(`${x}(${F(p.P,x)} ${PL} ${p.c})${EQ}${p.R}`),tag:"count",f:x=>x*(p.P/x+p.c)-p.R,
+       why:`Only x − ${p.n} shirts were sold. The damaged ${p.n===1?"one earns":"ones earn"} nothing.`},
+      {h:M(`${xn}${F(p.P,x)} ${PL} ${p.c}${EQ}${p.R}`),tag:"expand",f:x=>(x-p.n)*p.P/x+p.c-p.R,
+       why:`The extra $${p.c} is on EVERY shirt sold, so it must be inside the bracket being multiplied.`},
+      {h:M(`${xn}(${F(x,p.P)} ${PL} ${p.c})${EQ}${p.R}`),tag:"flip",f:x=>(x-p.n)*(x/p.P+p.c)-p.R,
+       why:`Cost per shirt = total cost ÷ number of shirts = ${p.P}/x, not x/${p.P}.`}
+    ],
+    hint:`Find the cost of ONE shirt, then its selling price. How many were actually sold?`,
+    expl:`(x − ${p.n})(${p.P}/x + ${p.c}) = ${p.R}. Multiply by x and solve: x = ${p.ans} shirts (cost $${p.P/p.ans} each).`,
+    insight:`Money received = number SOLD × selling price each.`
+  };}},
+{ id:"W24", t:0, name:"Photo frame: area of the frame",
+  vers:[{k:5,w:2,Fa:116,ans:10},{k:2,w:1,Fa:32,ans:6},{k:4,w:3,Fa:156,ans:8}],
+  gen:p=>{
+    const outer=`(${x} ${PL} ${2*p.w})(${x} ${PL} ${p.k+2*p.w})`, inner=`${x}(${x} ${PL} ${p.k})`;
+    return {
+    q:`A photo is ${M(x)} cm wide and ${M(`(${x} ${PL} ${p.k})`)} cm long. It has a frame ${p.w} cm wide all around it. The frame alone has an area of ${p.Fa} cm². Which equation is correct?`,
+    opts:[
+      {h:M(`${outer} ${MN} ${inner}${EQ}${p.Fa}`),ok:1,f:x=>(x+2*p.w)*(x+p.k+2*p.w)-x*(x+p.k)-p.Fa,
+       why:`Correct. Frame area = outer rectangle − photo. Each side grows by 2 × ${p.w} = ${2*p.w} cm.`},
+      {h:M(`(${x} ${PL} ${p.w})(${x} ${PL} ${p.k+p.w}) ${MN} ${inner}${EQ}${p.Fa}`),tag:"border",f:x=>(x+p.w)*(x+p.k+p.w)-x*(x+p.k)-p.Fa,
+       why:`The frame is on BOTH sides, so each side grows by ${2*p.w} cm, not ${p.w} cm.`},
+      {h:M(`${outer}${EQ}${p.Fa}`),tag:"region",f:x=>(x+2*p.w)*(x+p.k+2*p.w)-p.Fa,
+       why:`That is the photo AND frame together. Subtract the photo to get the frame alone.`},
+      {h:M(`${outer} ${PL} ${inner}${EQ}${p.Fa}`),tag:"region",f:x=>(x+2*p.w)*(x+p.k+2*p.w)+x*(x+p.k)-p.Fa,
+       why:`The frame is what's LEFT when the photo is removed, so subtract the photo's area.`}
+    ],
+    hint:`Frame area = (area of the outer rectangle) − (area of the photo).`,
+    expl:`Outer: (x + ${2*p.w}) by (x + ${p.k+2*p.w}). Subtract the photo x(x + ${p.k}). The x² terms cancel, giving x = ${p.ans} cm.`,
+    insight:`Shaded/border area = outer − inner. Expand carefully: here the x² terms cancel.`
+  };}},
+
+/* ===== more FORMULAE ===== */
+{ id:"F5", t:1, name:"v² = u² + kas type",
+  vers:[{L:["v","u","a","s"],c:2},{L:["P","Q","k","h"],c:3},{L:["m","n","r","t"],c:4}],
+  gen:p=>{ const [V,U,A,S_]=p.L.map(v), rhs=`${p.c}${A}${S_}`;
+    return {
+    q:`Make ${M(U)} the subject of ${M(`${sq(V)}${EQ}${sq(U)} ${PL} ${rhs}`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${U}${EQ}±${R(`${sq(V)} ${MN} ${rhs}`)}`),ok:1,
+       why:`Correct. ${p.L[1]}² = ${p.L[0]}² − ${p.c}${p.L[2]}${p.L[3]}, then square-root with ±.`},
+      {h:M(`${U}${EQ}${V} ${MN} ${R(rhs)}`),tag:"rootsum",
+       why:`√(${p.L[0]}² − ${p.c}${p.L[2]}${p.L[3]}) cannot be split into ${p.L[0]} − √(${p.c}${p.L[2]}${p.L[3]}). The root covers the whole expression.`},
+      {h:M(`${U}${EQ}±${R(`${sq(V)} ${PL} ${rhs}`)}`),tag:"sign",
+       why:`${p.c}${p.L[2]}${p.L[3]} is added on the right, so it moves across as −${p.c}${p.L[2]}${p.L[3]}.`},
+      {h:M(`${U}${EQ}${R(`${sq(V)} ${MN} ${rhs}`)}`),tag:"pm",
+       why:`Square-rooting gives a positive and a negative answer. The ± is missing.`}
+    ],
+    hint:`Get ${p.L[1]}² on its own first. Then undo the square on the WHOLE other side.`,
+    expl:`${p.L[1]}² = ${p.L[0]}² − ${p.c}${p.L[2]}${p.L[3]}, so ${p.L[1]} = ±√(${p.L[0]}² − ${p.c}${p.L[2]}${p.L[3]}).`,
+    insight:`√(a² − b) ≠ a − √b. A root over a sum or difference stays as one root.`
+  };}},
+{ id:"F6", t:1, name:"Pendulum formula: first step",
+  vers:[{c:2},{c:3},{c:4}],
+  gen:p=>{ const T=v("T"), l=v("l"), g=v("g"), k=`${p.c}π`;
+    return {
+    q:`Make ${M(g)} the subject of ${M(`${T}${EQ}${k}${R(F(l,g))}`)}. Which is a valid FIRST step?`,
+    opts:[
+      {h:M(`${F(T,k)}${EQ}${R(F(l,g))}`),ok:1,
+       why:`Correct. ${p.c}π multiplies the root, so divide both sides by ${p.c}π.`},
+      {h:M(`${T} ${MN} ${k}${EQ}${R(F(l,g))}`),tag:"inverse",
+       why:`${p.c}π is MULTIPLYING the root, so divide by it. Subtracting undoes addition.`},
+      {h:M(`${sq(T)}${EQ}${k}${F(l,g)}`),tag:"sqone",
+       why:`Squaring the right side must square ${p.c}π as well: T² = ${p.c*p.c}π²l/g.`},
+      {h:M(`${k}${T}${EQ}${R(F(l,g))}`),tag:"inverse",
+       why:`Multiplying the left side by ${p.c}π does not remove it from the right. Divide instead.`}
+    ],
+    hint:`What is being done to the square root? Undo that first.`,
+    expl:`T/(${p.c}π) = √(l/g). Square: T²/(${p.c*p.c}π²) = l/g. Then g = ${p.c*p.c}π²l/T².`,
+    insight:`Peel off the outside layers first (× or ÷ by constants), then remove the root by squaring both sides.`
+  };}},
+{ id:"F7", t:1, name:"x in the denominator",
+  vers:[{L:["a","b","c"]},{L:["p","q","r"]},{L:["m","n","k"]}],
+  gen:p=>{ const [a,b,c]=p.L.map(v);
+    return {
+    q:`Make ${M(x)} the subject of ${M(`${F(a,x)} ${PL} ${b}${EQ}${c}`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${x}${EQ}${F(a,`${c} ${MN} ${b}`)}`),ok:1,
+       why:`Correct. ${p.L[0]}/x = ${p.L[2]} − ${p.L[1]}, so ${p.L[0]} = x(${p.L[2]} − ${p.L[1]}), then divide.`},
+      {h:M(`${x}${EQ}${F(a,c)} ${MN} ${b}`),tag:"bracket",
+       why:`${p.L[0]} must be divided by the whole of (${p.L[2]} − ${p.L[1]}), not by ${p.L[2]} alone.`},
+      {h:M(`${x}${EQ}${F(`${c} ${MN} ${b}`,a)}`),tag:"recipsolve",
+       why:`That is 1/x. After getting ${p.L[0]}/x = ${p.L[2]} − ${p.L[1]}, flip BOTH sides.`},
+      {h:M(`${x}${EQ}${F(a,`${c} ${PL} ${b}`)}`),tag:"sign",
+       why:`+${p.L[1]} moves across as −${p.L[1]}, giving ${p.L[2]} − ${p.L[1]}.`}
+    ],
+    hint:`Get the fraction with x on its own first. Then multiply both sides by x.`,
+    expl:`${p.L[0]}/x = ${p.L[2]} − ${p.L[1]} → ${p.L[0]} = x(${p.L[2]} − ${p.L[1]}) → x = ${p.L[0]}/(${p.L[2]} − ${p.L[1]}).`,
+    insight:`When x is in a denominator, isolate that fraction, then multiply across by x (or flip both sides).`
+  };}},
+{ id:"F8", t:1, name:"x on top and bottom",
+  vers:[{c:1,a:3,b:2},{c:1,a:5,b:4},{c:2,a:1,b:3}],
+  gen:p=>{ const cx=p.c===1?x:`${p.c}${x}`;
+    return {
+    q:`Make ${M(x)} the subject of ${M(`${y}${EQ}${F(`${cx} ${PL} ${p.a}`,`${x} ${MN} ${p.b}`)}`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${x}${EQ}${F(`${p.a} ${PL} ${p.b}${y}`,`${y} ${MN} ${p.c}`)}`),ok:1,
+       why:`Correct. y(x − ${p.b}) = ${p.c===1?"":p.c}x + ${p.a} → xy − ${p.c===1?"":p.c}x = ${p.a} + ${p.b}y → x(y − ${p.c}) = ${p.a} + ${p.b}y.`},
+      {h:M(`${x}${EQ}${F(`${p.a} ${PL} ${p.b}${y}`,`${y} ${PL} ${p.c}`)}`),tag:"sign",
+       why:`${p.c===1?"":p.c}x moves to the left as −${p.c===1?"":p.c}x, so the factor is (y − ${p.c}).`},
+      {h:M(`${x}${EQ}${F(`${p.a} ${MN} ${p.b}${y}`,`${y} ${MN} ${p.c}`)}`),tag:"sign",
+       why:`−${p.b}y moves to the right as +${p.b}y.`},
+      {h:M(`${x}${EQ}${F(`${p.a} ${PL} ${p.b}`,`${y} ${MN} ${p.c}`)}`),tag:"expand",
+       why:`y multiplies both terms: y(x − ${p.b}) = xy − ${p.b}y. The y on ${p.b} is missing.`}
+    ],
+    hint:`Multiply both sides by (x − ${p.b}), expand, then collect the x terms.`,
+    expl:`y(x − ${p.b}) = ${p.c===1?"":p.c}x + ${p.a}, expand, collect x terms, factorise: x = (${p.a} + ${p.b}y)/(y − ${p.c}).`,
+    insight:`Clear the fraction, expand, collect, factorise, divide. These five steps handle any “x appears twice” formula.`
+  };}},
+{ id:"F9", t:1, name:"Reciprocal formula: first step",
+  vers:[{L:["f","u","v"]},{L:["R","P","Q"]},{L:["t","a","b"]}],
+  gen:p=>{ const [f,u,w]=p.L.map(v);
+    return {
+    q:`Make ${M(w)} the subject of ${M(`${F(1,f)}${EQ}${F(1,u)}${PL}${F(1,w)}`)}. Which is a valid FIRST step?`,
+    opts:[
+      {h:M(`${F(1,w)}${EQ}${F(1,f)}${MN}${F(1,u)}`),ok:1,
+       why:`Correct. Subtract 1/${p.L[1]} from both sides to get 1/${p.L[2]} alone.`},
+      {h:M(`${w}${EQ}${f} ${MN} ${u}`),tag:"recipsum",
+       why:`You cannot flip each term of a sum separately. 1/${p.L[0]} = 1/${p.L[1]} + 1/${p.L[2]} does not mean ${p.L[0]} = ${p.L[1]} + ${p.L[2]}.`},
+      {h:M(`${F(1,w)}${EQ}${F(1,u)}${MN}${F(1,f)}`),tag:"sign",
+       why:`Moving 1/${p.L[1]} across gives 1/${p.L[0]} − 1/${p.L[1]}. The order is reversed here.`},
+      {h:M(`${F(1,w)}${EQ}${F(1,`${f} ${MN} ${u}`)}`),tag:"recipsum",
+       why:`1/${p.L[0]} − 1/${p.L[1]} is not 1/(${p.L[0]} − ${p.L[1]}). Fractions don't combine like that.`}
+    ],
+    hint:`Get the term with ${p.L[2]} on its own first. Keep it as a fraction for now.`,
+    expl:`1/${p.L[2]} = 1/${p.L[0]} − 1/${p.L[1]} = (${p.L[1]} − ${p.L[0]})/(${p.L[0]}${p.L[1]}), then flip both sides.`,
+    insight:`Isolate the reciprocal, combine into ONE fraction, then flip both sides.`
+  };}},
+{ id:"F10", t:1, name:"Reciprocal formula: answer",
+  vers:[{L:["f","u","v"]},{L:["R","P","Q"]},{L:["t","a","b"]}],
+  gen:p=>{ const [f,u,w]=p.L.map(v), fu=`${f}${u}`;
+    return {
+    q:`Make ${M(w)} the subject of ${M(`${F(1,f)}${EQ}${F(1,u)}${PL}${F(1,w)}`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${w}${EQ}${F(fu,`${u} ${MN} ${f}`)}`),ok:1,
+       why:`Correct. 1/${p.L[2]} = 1/${p.L[0]} − 1/${p.L[1]} = (${p.L[1]} − ${p.L[0]})/${p.L[0]}${p.L[1]}, then flip.`},
+      {h:M(`${w}${EQ}${f} ${MN} ${u}`),tag:"recipsum",
+       why:`Flipping each term separately does not work when there is a sum or difference.`},
+      {h:M(`${w}${EQ}${F(fu,`${f} ${MN} ${u}`)}`),tag:"sign",
+       why:`1/${p.L[0]} − 1/${p.L[1]} = (${p.L[1]} − ${p.L[0]})/${p.L[0]}${p.L[1]}. The top has the signs reversed here.`},
+      {h:M(`${w}${EQ}${F(`${u} ${MN} ${f}`,fu)}`),tag:"recipsolve",
+       why:`That is 1/${p.L[2]}, not ${p.L[2]}. Flip the fraction as the last step.`}
+    ],
+    hint:`Get 1/${p.L[2]} alone, combine the right side into one fraction, then flip.`,
+    expl:`1/${p.L[2]} = (${p.L[1]} − ${p.L[0]})/(${p.L[0]}${p.L[1]}), so ${p.L[2]} = ${p.L[0]}${p.L[1]}/(${p.L[1]} − ${p.L[0]}).`,
+    insight:`Check the sign of the denominator: 1/f − 1/u has the common denominator fu and top u − f.`
+  };}},
+{ id:"F11", t:1, name:"Squared bracket",
+  vers:[{a:3,b:2},{a:5,b:4},{a:2,b:7}],
+  gen:p=>({
+    q:`Make ${M(x)} the subject of ${M(`${y}${EQ}${p.a}${sq(`(${x} ${MN} ${p.b})`)}`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${x}${EQ}${p.b} ± ${R(F(y,p.a))}`),ok:1,
+       why:`Correct. (x − ${p.b})² = y/${p.a} → x − ${p.b} = ±√(y/${p.a}) → add ${p.b}.`},
+      {h:M(`${x}${EQ}${p.b} ${PL} ${R(F(y,p.a))}`),tag:"pm",
+       why:`Square-rooting gives ±. Without it, one of the two answers is lost.`},
+      {h:M(`${x}${EQ}±${R(F(y,p.a))} ${MN} ${p.b}`),tag:"sign",
+       why:`From x − ${p.b} = ±√(y/${p.a}), ADD ${p.b} to both sides, don't subtract.`},
+      {h:M(`${x}${EQ}${p.b} ± ${F(R(y),p.a)}`),tag:"sqone",
+       why:`Divide by ${p.a} BEFORE square-rooting. √y/${p.a} is not the same as √(y/${p.a}).`}
+    ],
+    hint:`Undo in reverse order: ×${p.a} first, then the square, then the −${p.b}.`,
+    expl:`y/${p.a} = (x − ${p.b})² → ±√(y/${p.a}) = x − ${p.b} → x = ${p.b} ± √(y/${p.a}).`,
+    insight:`Undo operations in reverse order of how they were applied to x. Write ± the moment you square-root.`
+  })},
+{ id:"F12", t:1, name:"Brackets on both sides",
+  vers:[{L:["k","a","m","b"]},{L:["p","c","q","d"]},{L:["h","r","n","s"]}],
+  gen:p=>{ const [k,a,m,b]=p.L.map(v), [K,A,Mm,B]=p.L;
+    return {
+    q:`Make ${M(x)} the subject of ${M(`${k}(${x} ${PL} ${a})${EQ}${m}(${x} ${MN} ${b})`)}. Which is the correct answer?`,
+    opts:[
+      {h:M(`${x}${EQ}${F(`${k}${a} ${PL} ${m}${b}`,`${m} ${MN} ${k}`)}`),ok:1,
+       why:`Correct. ${K}x + ${K}${A} = ${Mm}x − ${Mm}${B} → ${K}${A} + ${Mm}${B} = ${Mm}x − ${K}x = x(${Mm} − ${K}).`},
+      {h:M(`${x}${EQ}${F(`${k}${a} ${MN} ${m}${b}`,`${m} ${MN} ${k}`)}`),tag:"sign",
+       why:`−${Mm}${B} moves to the left as +${Mm}${B}.`},
+      {h:M(`${x}${EQ}${F(`${k}${a} ${PL} ${m}${b}`,`${k} ${MN} ${m}`)}`),tag:"sign",
+       why:`With the constants on the left, the x terms are on the right: ${Mm}x − ${K}x = x(${Mm} − ${K}).`},
+      {h:M(`${x}${EQ}${F(`${a} ${PL} ${b}`,`${m} ${MN} ${k}`)}`),tag:"expand",
+       why:`${K} and ${Mm} multiply everything in their brackets, so the constants are ${K}${A} and ${Mm}${B}.`}
+    ],
+    hint:`Expand both brackets first. Then x terms on one side, everything else on the other.`,
+    expl:`${K}x + ${K}${A} = ${Mm}x − ${Mm}${B}, so ${K}${A} + ${Mm}${B} = x(${Mm} − ${K}), and x = (${K}${A} + ${Mm}${B})/(${Mm} − ${K}).`,
+    insight:`Put the x terms on the side where they stay positive. It reduces sign errors.`
+  };}},
+
+/* ===== more SOLVING ===== */
+{ id:"S4", t:2, name:"Difference of two squares",
+  vers:[{c:2,d:3},{c:3,d:4},{c:5,d:2}],
+  gen:p=>{ const r=F(p.d,p.c);
+    return {
+    q:`Solve ${M(`${p.c*p.c}${sq(x)} ${MN} ${p.d*p.d}${EQ}0`)}.`,
+    opts:[
+      {h:or2(r,`${MI}${r}`),ok:1,r:[p.d/p.c,-p.d/p.c],
+       why:`Correct. ${p.c*p.c}x² = ${p.d*p.d} → x² = ${p.d*p.d}/${p.c*p.c} → x = ±${p.d}/${p.c}.`},
+      {h:M(`${x}${EQ}${r}&nbsp;&nbsp;only`),tag:"pm",r:[p.d/p.c],
+       why:`(${p.c}x − ${p.d})(${p.c}x + ${p.d}) = 0 has two factors, so there are two answers.`},
+      {h:or2(F(p.d*p.d,p.c*p.c),`${MI}${F(p.d*p.d,p.c*p.c)}`),tag:"sqroot",r:[(p.d/p.c)**2,-((p.d/p.c)**2)],
+       why:`${p.d*p.d}/${p.c*p.c} is the value of x². You still need to square-root it.`},
+      {h:or2(F(p.d,p.c*p.c),`${MI}${F(p.d,p.c*p.c)}`),tag:"sqone",r:[p.d/p.c**2,-p.d/p.c**2],
+       why:`Only ${p.d*p.d} was square-rooted. √(${p.d*p.d}/${p.c*p.c}) = ${p.d}/${p.c}: root the top AND the bottom.`}
+    ],
+    hint:`Is this a² − b²? Or move the number across and square-root carefully.`,
+    expl:`(${p.c}x − ${p.d})(${p.c}x + ${p.d}) = 0, so x = ${p.d}/${p.c} or x = −${p.d}/${p.c}.`,
+    insight:`a² − b² = (a − b)(a + b). A square-root step always gives ±.`,
+    poly:[p.c*p.c,0,-p.d*p.d]
+  };}},
+{ id:"S5", t:2, name:"Factorising with 2x² or 3x²",
+  vers:[
+    {A:2,B:1,C:-6, r:[[3,2],[-2,1]]},
+    {A:3,B:-5,C:-2,r:[[-1,3],[2,1]]},
+    {A:2,B:-7,C:3, r:[[1,2],[3,1]]}],
+  gen:p=>{
+    const [r1,r2]=p.r, val=q=>q[0]/q[1], neg=q=>[-q[0],q[1]];
+    const disp=q=>rf(q[0],q[1]);
+    const ft=q=>q[1]===1?sn(q[0]):(q[0]<0?"\u2212":"")+Math.abs(q[0])+"/"+q[1];
+    const lead=q=>[q[0],1];               // forgot to divide by leading coeff
+    const inv=q=>[q[1]*Math.sign(q[0]),Math.abs(q[0])]; // flipped fraction
+    const bad1 = r1[1]!==1 ? r1 : r2;     // the fractional root
+    const other = bad1===r1 ? r2 : r1;
+    const lin = (q)=>{ // factor text for root q = n/d -> (d x - n)
+      const [n,d]=q; return `(${d===1?"":d}x ${n<0?"+":"−"} ${Math.abs(n)})`; };
+    const poly=`${p.A}${sq(x)} ${p.B<0?MN:PL} ${Math.abs(p.B)===1?"":Math.abs(p.B)}${x} ${p.C<0?MN:PL} ${Math.abs(p.C)}`;
+    return {
+    q:`Solve ${M(`${poly}${EQ}0`)}.`,
+    opts:[
+      {h:or2(disp(r1),disp(r2)),ok:1,r:[val(r1),val(r2)],
+       why:`Correct. ${p.A}x² ${p.B<0?"−":"+"} ${Math.abs(p.B)===1?"":Math.abs(p.B)}x ${p.C<0?"−":"+"} ${Math.abs(p.C)} = ${lin(bad1)}${lin(other)}.`},
+      {h:or2(disp(neg(r1)),disp(neg(r2))),tag:"roots",r:[-val(r1),-val(r2)],
+       why:`Right factors, wrong signs. ${lin(bad1)} = 0 gives x = ${ft(bad1)}.`},
+      {h:or2(disp(lead(bad1)),disp(other)),tag:"lead",r:[bad1[0],val(other)],
+       why:`From ${lin(bad1)} = 0 you must also divide by ${bad1[1]}: x = ${ft(bad1)}.`},
+      {h:or2(disp(inv(bad1)),disp(neg(other))),tag:"lead",r:[val(inv(bad1)),-val(other)],
+       why:`From ${lin(bad1)} = 0, x = ${ft(bad1)}: the number goes on top, not underneath. The other sign is wrong too.`}
+    ],
+    hint:`Look for two brackets like (${p.A}x ± …)(x ± …). Then solve each bracket = 0 fully.`,
+    expl:`${lin(bad1)}${lin(other)} = 0, so x = ${ft(bad1)} or x = ${sn(val(other))}.`,
+    insight:`When a bracket is (ax − b), the root is b/a. Expand your brackets to check them.`,
+    poly:[p.A,p.B,p.C]
+  };}},
+{ id:"S6", t:2, name:"Brackets equal a number",
+  vers:[
+    {a:2,b:3,c:6, r:[3,-4], z:[2,-3], e:[8,3]},
+    {a:1,b:4,c:6, r:[2,-5], z:[1,-4], e:[7,2]},
+    {a:-2,b:-5,c:8,r:[6,-3], z:[-2,5], e:[6,13]}],
+  gen:p=>{
+    const br=k=>`(${x} ${k>0?MN:PL} ${Math.abs(k)})`;   // root k -> (x - k)
+    // a,b are the "roots" if right side were 0: factors (x - a)(x + b)
+    const L=`${br(p.a)}${br(-p.b)}`;
+    return {
+    q:`Solve ${M(`${L}${EQ}${p.c}`)}.`,
+    opts:[
+      {h:or2(sn(p.r[0]),sn(p.r[1])),ok:1,r:p.r,
+       why:`Correct. Expand, subtract ${p.c} to make one side 0, then factorise again.`},
+      {h:or2(sn(p.z[0]),sn(p.z[1])),tag:"zero",r:p.z,
+       why:`These make the left side 0, not ${p.c}. You can only set each bracket to 0 when the right side is 0.`},
+      {h:or2(sn(p.e[0]),sn(p.e[1])),tag:"zero",r:p.e,
+       why:`Setting each bracket equal to ${p.c} doesn't work: if each bracket is ${p.c}, the product is ${p.c*p.c}.`},
+      {h:or2(sn(-p.r[0]),sn(-p.r[1])),tag:"roots",r:[-p.r[0],-p.r[1]],
+       why:`The signs are flipped. Check: substitute x = ${sn(-p.r[0])} into the left side.`}
+    ],
+    hint:`The right side isn't 0. Expand first, then move ${p.c} across.`,
+    expl:`Expand the left side, subtract ${p.c}, and factorise the new quadratic: x = ${sn(p.r[0])} or x = ${sn(p.r[1])}.`,
+    insight:`“Product = 0 → a factor = 0” only works for 0. For any other number, expand and rearrange first.`,
+    orig:t=>(t-p.a)*(t+p.b)-p.c
+  };}},
+{ id:"S7", t:2, name:"Fraction equation to quadratic",
+  vers:[{k:6,s:-1},{k:12,s:1},{k:10,s:-3}],
+  gen:p=>{
+    const sx=p.s<0?`${MN}${-p.s}`:`${PL}${p.s}`;        // x + s
+    const bt=(b)=>b===0?"":`${b<0?MN:PL}${Math.abs(b)===1?"":Math.abs(b)}${x}`;
+    const qd=(b,c)=>M(`${sq(x)} ${bt(b)} ${c<0?MN:PL} ${Math.abs(c)}${EQ}0`);
+    return {
+    q:`Which quadratic equation does ${M(`${F(p.k,x)}${EQ}${x} ${sx}`)} lead to?`,
+    opts:[
+      {h:qd(p.s,-p.k),ok:1,
+       why:`Correct. Multiply BOTH terms on the right by x: ${p.k} = x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x, then subtract ${p.k}.`},
+      {h:M(`${sq(x)} ${MN} ${p.k-p.s}${EQ}0`),tag:"expand",
+       why:`Only x was multiplied by x. The ${sn(p.s)} must be multiplied by x as well.`},
+      {h:qd(-p.s,-p.k),tag:"sign",
+       why:`The x term has the wrong sign. x(x ${p.s<0?"−":"+"} ${Math.abs(p.s)}) = x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x.`},
+      {h:qd(p.s,p.k),tag:"sign",
+       why:`Moving ${p.k} to the other side makes it −${p.k}, not +${p.k}.`}
+    ],
+    hint:`Multiply every term by x to clear the fraction. Then make one side 0.`,
+    expl:`${p.k} = x(x ${p.s<0?"−":"+"} ${Math.abs(p.s)}) = x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x, so x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x − ${p.k} = 0.`,
+    insight:`When you multiply to clear a fraction, multiply EVERY term on both sides. Brackets help.`
+  };}},
+{ id:"S8", t:2, name:"Age: reject the negative",
+  vers:[
+    {b:5,c:84,r:12,n:7,pair:[21,4]},
+    {b:2,c:80,r:10,n:8,pair:[20,4]},
+    {b:6,c:55,r:11,n:5,pair:[55,1]}],
+  gen:p=>{
+    const o=(a,b)=>M(`${x}${EQ}${a}, &nbsp;reject&nbsp; ${x}${EQ}${MI}${b}`);
+    return {
+    q:`Kai's age in years, ${M(x)}, satisfies ${M(`${sq(x)} ${MN} ${p.b}${x} ${MN} ${p.c}${EQ}0`)}. Which is the correct conclusion?`,
+    opts:[
+      {h:o(p.r,p.n),ok:1,r:[p.r],
+       why:`Correct. (x − ${p.r})(x + ${p.n}) = 0 gives ${p.r} or −${p.n}, and an age cannot be negative.`},
+      {h:M(`${x}${EQ}${p.r}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${p.n}`),tag:"reject",r:[p.r,-p.n],
+       why:`Both solve the equation, but an age of −${p.n} is impossible. It must be rejected.`},
+      {h:o(p.n,p.r),tag:"roots",r:[p.n],
+       why:`Signs swapped. (x − ${p.r}) = 0 gives x = ${p.r}; (x + ${p.n}) = 0 gives x = −${p.n}.`},
+      {h:o(p.pair[0],p.pair[1]),tag:"pair",r:[p.pair[0]],
+       why:`${p.pair[0]} × ${p.pair[1]} = ${p.c}, but −${p.pair[0]} + ${p.pair[1]} = ${p.pair[1]-p.pair[0]}, not −${p.b}.`}
+    ],
+    hint:`Find two numbers that multiply to −${p.c} and add to −${p.b}. Then: can an age be negative?`,
+    expl:`(x − ${p.r})(x + ${p.n}) = 0, so x = ${p.r} or x = −${p.n}. Age > 0, so Kai is ${p.r}.`,
+    insight:`Write the rejection with a reason: “x = −${p.n} (rejected, since age > 0)”.`,
+    poly:[1,-p.b,-p.c]
+  };}},
+{ id:"S9", t:2, name:"Perfect square: repeated root",
+  vers:[{k:-3,pair:[-9,-1]},{k:-5,pair:[-25,-1]},{k:4,pair:[16,1]}],
+  gen:p=>{ // (x - k)^2 = 0, root k
+    const b=-2*p.k, c=p.k*p.k;
+    return {
+    q:`Solve ${M(`${sq(x)} ${b<0?MN:PL} ${Math.abs(b)}${x} ${PL} ${c}${EQ}0`)}.`,
+    opts:[
+      {h:M(`${x}${EQ}${sn(p.k)}&nbsp;&nbsp;only`),ok:1,r:[p.k],
+       why:`Correct. This is (x ${p.k<0?"+":"−"} ${Math.abs(p.k)})² = 0, so there is one repeated root.`},
+      {h:M(`${x}${EQ}${sn(-p.k)}&nbsp;&nbsp;only`),tag:"roots",r:[-p.k],
+       why:`(x ${p.k<0?"+":"−"} ${Math.abs(p.k)}) = 0 gives x = ${sn(p.k)}, not ${sn(-p.k)}.`},
+      {h:or2(sn(Math.abs(p.k)),`${MI}${Math.abs(p.k)}`),tag:"repeat",r:[p.k,-p.k],
+       why:`That would come from x² = ${c}. Here the middle term makes it (x ${p.k<0?"+":"−"} ${Math.abs(p.k)})², which has one root.`},
+      {h:or2(sn(p.pair[0]),sn(p.pair[1])),tag:"pair",r:p.pair,
+       why:`These multiply to ${c} but add to ${sn(p.pair[0]+p.pair[1])}, not ${sn(2*p.k)}.`}
+    ],
+    hint:`Is this a perfect square, like (x + a)² = x² + 2ax + a²?`,
+    expl:`x² ${b<0?"−":"+"} ${Math.abs(b)}x + ${c} = (x ${p.k<0?"+":"−"} ${Math.abs(p.k)})² = 0, so x = ${sn(p.k)}.`,
+    insight:`Spot perfect squares: the last term is a square and the middle is twice its root. One repeated root.`,
+    poly:[1,b,c]
+  };}}
+);
+
+/* ---------- state ---------- */
+const blank = () => ({
+  qs:Object.fromEntries(BANK.map(b=>[b.id,{streak:0,retired:false,seen:0,right:0,wrong:0,lastVer:-1}])),
+  mistakes:{}, topic:[{r:0,w:0},{r:0,w:0},{r:0,w:0}],
+  round:null, rounds:0, lastIds:[]
+});
+let S;
+function load(){ try{ S=JSON.parse(localStorage.getItem(STORE)); }catch(e){ S=null; }
+  if(!S||!S.qs) S=blank();
+  BANK.forEach(b=>{ if(!S.qs[b.id]) S.qs[b.id]={streak:0,retired:false,seen:0,right:0,wrong:0,lastVer:-1}; }); }
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
+
+const rnd = n => Math.floor(Math.random()*n);
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+const active = () => BANK.filter(b=>!S.qs[b.id].retired);
+
+/* pick next: lowest streak first, recently-missed soon, never the same twice in a row */
+function pickNext(){
+  const act=active(); if(!act.length) return null;
+  const recent=S.lastIds.slice(-2);
+  let pool=act.filter(b=>!recent.includes(b.id));
+  if(!pool.length) pool=act.filter(b=>b.id!==S.lastIds[S.lastIds.length-1]);
+  if(!pool.length) pool=act;
+  const seenRound=S.round?S.round.log.map(l=>l.id):[];
+  let best=null,bs=1e9;
+  pool.forEach(b=>{
+    const st=S.qs[b.id];
+    let score = st.streak*4 + (seenRound.includes(b.id)?8:0) + Math.random()*6;
+    if(st.wrong>0 && st.streak===0) score-=3;
+    if(score<bs){bs=score;best=b;}
+  });
+  return best;
+}
+function buildItem(b){
+  const st=S.qs[b.id];
+  let ver; do{ ver=rnd(b.vers.length); }while(b.vers.length>1 && ver===st.lastVer);
+  st.lastVer=ver;
+  const order=shuffle([0,1,2,3]);
+  return {id:b.id, ver, order, final: st.streak===MASTERY-1, tries:[], done:false};
+}
+
+/* ---------- UI ---------- */
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1600);}
+const mastered=()=>BANK.length-active().length;
+
+function header(right){
+  return `<header><h1>${esc(QUIZ_NAME)}</h1>${right||`<span class="pill">Mastered ${mastered()}/${BANK.length}</span>`}</header>`;
+}
+
+function home(){
+  const m=mastered(), inRound=S.round && !S.round.finished;
+  app.innerHTML = header() + `
+  <div class="card">
+    <h2>Pick the right set-up</h2>
+    <p class="muted" style="margin-top:0">Word problems, formula steps and quadratics from the Sec 2 worksheets. Each question comes back with new numbers until you get it right ${MASTERY} times in a row.</p>
+    <div class="bar" style="margin:14px 0 6px"><i style="width:${m/BANK.length*100}%"></i></div>
+    <div class="muted" style="font-size:15px;margin-bottom:20px">${m} of ${BANK.length} questions mastered</div>
+    <div class="row">
+      ${m===BANK.length
+        ? `<button class="btn" onclick="summary()">See summary</button>`
+        : `<button class="btn" onclick="${inRound?'resume()':'startRound()'}">${inRound?'Continue round':(S.rounds?'Start next round':'Start')}</button>`}
+      ${S.rounds||inRound?`<button class="btn ghost" onclick="summary()">Progress summary</button>`:""}
+    </div>
+    <h3>How it works</h3>
+    <ul class="lst muted" style="font-size:16px">
+      <li>${ROUND_SIZE} questions per round. No paper needed: you choose, you don't calculate.</li>
+      <li>A wrong answer shows a hint and lets you try again (except on a question's final pass).</li>
+      <li>Every option explains itself after you answer. Read the purple box: it's what markers look for.</li>
+      <li>Progress saves on this device automatically.</li>
+    </ul>
+    <div style="margin-top:22px"><button class="btn danger small" id="rst" onclick="resetAsk()">Reset all progress</button></div>
+  </div>`;
+}
+let resetArm=0;
+function resetAsk(){
+  const b=document.getElementById("rst");
+  if(!resetArm){resetArm=1;b.textContent="Tap again to confirm reset";setTimeout(()=>{resetArm=0;if(b.isConnected)b.textContent="Reset all progress";},3500);return;}
+  resetArm=0;S=blank();save();home();toast("Progress reset");
+}
+
+function startRound(){
+  S.round={n:0,log:[],cur:null,finished:false};
+  S.rounds=(S.rounds||0)+1; save(); nextQ();
+}
+function resume(){ if(S.round.cur) render(); else nextQ(); }
+
+function nextQ(){
+  const R_=S.round;
+  if(R_.n>=ROUND_SIZE || !active().length){ R_.finished=true; R_.cur=null; save(); return summary(true); }
+  const b=pickNext();
+  R_.cur=buildItem(b); R_.n++;
+  S.lastIds.push(b.id); if(S.lastIds.length>5) S.lastIds.shift();
+  save(); render(); window.scrollTo(0,0);
+}
+
+function dots(){
+  const R_=S.round; let h='<div class="dots">';
+  for(let i=0;i<ROUND_SIZE;i++){
+    const l=R_.log[i]; let c="";
+    if(l) c=l.first?"ok":"bad"; else if(i===R_.n-1) c="cur";
+    h+=`<span class="${c}"></span>`;
+  }
+  return h+'</div>';
+}
+
+function render(){
+  const it=S.round.cur, b=BANK.find(q=>q.id===it.id), g=b.gen(b.vers[it.ver]);
+  const st=S.qs[it.id];
+  const wrongFirst = it.tries.length>0 && !g.opts[it.tries[0]].ok;
+  const showHint = !it.done && wrongFirst && !it.final;
+  const keys="ABCD";
+  let opts="";
+  it.order.forEach((oi,pos)=>{
+    const o=g.opts[oi];
+    let cls="opt";
+    const picked=it.tries.includes(oi);
+    if(it.done){ cls+=" show"; cls+= o.ok?" ok": picked?" bad":" dim"; }
+    else if(picked){ cls+=" bad show"; }
+    opts+=`<button class="${cls}" ${it.done||picked?"disabled":""} onclick="answer(${oi})">
+      <span class="lab"><span class="key">${keys[pos]}</span>${o.h}</span>
+      <span class="why">${o.why}</span></button>`;
+  });
+  let after="";
+  if(showHint) after+=`<div class="fb bad">Not quite. Read why above, then try again.</div><div class="box hint"><b class="h">Hint</b>${g.hint}</div>`;
+  if(it.done){
+    const first=g.opts[it.tries[0]].ok;
+    let msg = first ? (st.retired?"Correct! Question mastered ✔":"Correct!")
+                    : (it.tries.length>1 && g.opts[it.tries[it.tries.length-1]].ok ? "Got it on the second try." : "Here is the right answer.");
+    after+=`<div class="fb ${first?"ok":"bad"}">${msg}</div>
+      <div class="box expl"><b class="h">Why</b>${g.expl}</div>
+      <div class="box ins"><b class="h">Exam insight</b>${g.insight}</div>
+      <div class="next"><button class="btn" onclick="nextQ()">${S.round.n>=ROUND_SIZE||!active().length?"Finish round":"Next question"} →</button></div>`;
+  }
+  app.innerHTML = header(`<button class="btn ghost small" onclick="home()">Home</button>`) + `
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b>Question ${S.round.n} of ${ROUND_SIZE}</b><span class="muted" style="font-size:15px">Mastered ${mastered()}/${BANK.length}</span></div>
+    ${dots()}
+    <div class="meta"><span class="tag">${TOPICS[b.t]}</span>${it.final?'<span class="tag final">Final pass — no hints</span>':''}</div>
+    <div class="q">${g.q}</div>
+    <div class="opts">${opts}</div>
+    ${after}
+  </div>`;
+}
+
+function answer(oi){
+  const it=S.round.cur; if(it.done) return;
+  const b=BANK.find(q=>q.id===it.id), g=b.gen(b.vers[it.ver]), st=S.qs[it.id], o=g.opts[oi];
+  const firstTry = it.tries.length===0;
+  it.tries.push(oi);
+  if(firstTry){
+    st.seen++;
+    if(o.ok){
+      st.right++; st.streak++; S.topic[b.t].r++;
+      if(st.streak>=MASTERY){ st.retired=true; setTimeout(()=>toast("Mastered: "+b.name),50); }
+      it.done=true;
+    } else {
+      st.wrong++; st.streak=0; S.topic[b.t].w++;
+      S.mistakes[o.tag]=(S.mistakes[o.tag]||0)+1;
+      if(it.final) it.done=true;
+      st.missedIn = S.rounds;
+    }
+    S.round.log.push({id:it.id, first:!!o.ok});
+  } else {
+    if(!o.ok) S.mistakes[o.tag]=(S.mistakes[o.tag]||0)+1;
+    it.done=true; // one retry only
+  }
+  save(); render();
+}
+
+function summary(endOfRound){
+  const R_=S.round, log=R_?R_.log:[];
+  const ok=log.filter(l=>l.first).length;
+  const mist=Object.entries(S.mistakes).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const left=active();
+  const topicHtml=TOPICS.map((t,i)=>{
+    const T=S.topic[i], n=T.r+T.w, pct=n?Math.round(T.r/n*100):0;
+    const tot=BANK.filter(b=>b.t===i).length, done=BANK.filter(b=>b.t===i&&S.qs[b.id].retired).length;
+    return `<div class="topic"><div class="row"><span>${t}</span><span class="muted">${n?pct+"% first-try":"not started"} · ${done}/${tot} mastered</span></div>
+      <div class="bar"><i style="width:${pct}%;background:${pct>=80?"var(--ok)":pct>=50?"var(--accent)":"var(--bad)"}"></i></div></div>`;
+  }).join("");
+  const d=new Date();
+  app.innerHTML = header(`<button class="btn ghost small" onclick="home()">Home</button>`) + `
+  <div class="card" id="sum">
+    <h2>${endOfRound?"Round "+S.rounds+" complete":"Progress summary"}</h2>
+    <div class="muted" style="font-size:14px">${d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</div>
+    <div class="grid2" style="margin-top:16px">
+      ${log.length?`<div class="stat"><div class="muted">This round, right first time</div><div class="n">${ok}/${log.length}</div></div>`:""}
+      <div class="stat"><div class="muted">Questions mastered</div><div class="n">${mastered()}/${BANK.length}</div></div>
+    </div>
+    <h3>By topic</h3>${topicHtml}
+    <h3>Skills to work on</h3>
+    ${mist.length?mist.map(([k,c])=>`<div class="skill"><span>${esc(SKILL[k]||k)}</span><span class="c">×${c}</span></div>`).join("")
+      :'<div class="muted">No mistakes recorded yet. Nice!</div>'}
+    ${left.length?`<h3>Questions to revisit</h3>${(()=>{const w=left.filter(b=>S.qs[b.id].wrong>0).sort((a,b)=>S.qs[b.id].wrong-S.qs[a.id].wrong).slice(0,8);
+      return (w.length?w.map(b=>`<div class="skill"><span>${esc(b.name)}</span><span class="c">missed \u00d7${S.qs[b.id].wrong}</span></div>`).join(""):'<div class="muted">None missed yet.</div>')
+        +`<div class="muted" style="font-size:15px;margin-top:8px">${left.length} of ${BANK.length} questions still to master.</div>`;})()}`
+      :`<h3>All mastered</h3><div style="font-size:17px">Every question retired. Reset from Home to practise again.</div>`}
+    <div class="row" style="margin-top:24px">
+      ${left.length?`<button class="btn" onclick="startRound()">Start next round</button>`:""}
+      <button class="btn ghost" onclick="home()">Home</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:16px">Tip: take a screenshot of this page to keep a record.</p>
+  </div>`;
+  window.scrollTo(0,0);
+}
+
+load(); home();
+</script>
+</body>
+</html>
