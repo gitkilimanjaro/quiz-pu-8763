@@ -114,7 +114,7 @@ h3{font-size:16px;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05e
 "use strict";
 /* ---------- settings ---------- */
 const QUIZ_NAME = "Equation Setup Trainer";
-const ROUND_SIZE = 12;      // questions per round
+const ROUND_SIZE = 9;      // questions per round
 const MASTERY = 2;          // correct in a row to retire
 const STORE = "eqsetup_trainer_v1";
 
@@ -156,7 +156,7 @@ const SKILL = {
   misread:"Confusing x² = kx with x² = k",
   reject:"Rejecting answers that are impossible in context"
 };
-const TOPICS = ["Word problems: set up the equation","Formulae: change the subject","Solving quadratics"];
+const TOPICS = ["Word problems: set up the equation","Formulae: change the subject"];
 
 /* ---------- question bank ----------
    Each base question has 3 versions (number-swapped). gen(p) returns
@@ -359,75 +359,7 @@ const BANK = [
       hint:`Get all the x terms on one side and everything else on the other. Then factorise x out.`,
       expl:`Collect x terms, factorise x out of them, then divide by the whole bracket.`,
       insight:`x appearing twice is the signal to collect, factorise, divide. The divisor is the whole bracket.`
-    };}},
-
-/* ===== SOLVING QUADRATICS ===== */
-{ id:"S1", t:2, name:"Solve by factorising",
-  vers:[
-    {b:-1,c:12,r:[4,-3],pair:[6,-2],z:[12,13]},
-    {b:2,c:15,r:[3,-5],pair:[1,-15],z:[15,13]},
-    {b:-5,c:14,r:[7,-2],pair:[14,-1],z:[14,19]}],
-  gen:p=>{
-    const bx = p.b===-1?`${MN}${x}`: p.b===1?`${PL}${x}`: (p.b<0?`${MN}${-p.b}${x}`:`${PL}${p.b}${x}`);
-    const n=k=>k<0?`${MI}${-k}`:`${k}`;
-    const pr=(a,b)=>M(`${x}${EQ}${n(a)}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${n(b)}`);
-    return {
-    q:`Solve ${M(`${sq(x)}${bx}${EQ}${p.c}`)}.`,
-    opts:[
-      {h:pr(p.r[0],p.r[1]),ok:1,
-       why:`Correct. Rearrange to x² ${p.b<0?"−":"+"} ${Math.abs(p.b)===1?"":Math.abs(p.b)}x − ${p.c} = 0, then (x ${p.r[0]>0?"−":"+"} ${Math.abs(p.r[0])})(x ${p.r[1]>0?"−":"+"} ${Math.abs(p.r[1])}) = 0.`},
-      {h:pr(-p.r[0],-p.r[1]),tag:"roots",
-       why:`Right factors, wrong signs. If (x ${p.r[0]>0?"−":"+"} ${Math.abs(p.r[0])}) = 0, then x = ${n(p.r[0])}.`},
-      {h:pr(p.pair[0],p.pair[1]),tag:"pair",
-       why:`These multiply to −${p.c}, but they add to ${p.pair[0]+p.pair[1]}. The two solutions must add to ${p.r[0]+p.r[1]}.`},
-      {h:pr(p.z[0],p.z[1]),tag:"zero",
-       why:`This sets each factor of x(x ${p.b<0?"−":"+"} ${Math.abs(p.b)}) equal to ${p.c}. That only works when the right side is 0.`}
-    ],
-    hint:`Move ${p.c} across so that one side is 0, then find two numbers that multiply to −${p.c} and add to ${p.b}.`,
-    expl:`x² ${p.b<0?"−":"+"} ${Math.abs(p.b)===1?"":Math.abs(p.b)}x − ${p.c} = 0, factorised into two brackets, then each bracket = 0 gives x = ${n(p.r[0])} or x = ${n(p.r[1])}.`,
-    insight:`Rearrange to … = 0 before factorising. If (x − a)(x + b) = 0, then x = a or x = −b.`
-  };}},
-{ id:"S2", t:2, name:"x² = kx",
-  vers:[{k:9,r:3},{k:16,r:4},{k:25,r:5}],
-  gen:p=>({
-    q:`Solve ${M(`${sq(x)}${EQ}${p.k}${x}`)}.`,
-    opts:[
-      {h:M(`${x}${EQ}0&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${p.k}`),ok:1,
-       why:`Correct. x² − ${p.k}x = 0 → x(x − ${p.k}) = 0.`},
-      {h:M(`${x}${EQ}${p.k}&nbsp;&nbsp;only`),tag:"divx",
-       why:`Dividing both sides by x throws away the solution x = 0. Factorise instead.`},
-      {h:M(`${x}${EQ}${p.r}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${p.r}`),tag:"misread",
-       why:`That solves x² = ${p.k}. Here the right side is ${p.k}x, not ${p.k}.`},
-      {h:M(`${x}${EQ}0&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${p.k}`),tag:"roots",
-       why:`From (x − ${p.k}) = 0 you get x = ${p.k}, not −${p.k}.`}
-    ],
-    hint:`Never divide by x. Bring everything to one side and take out a common factor.`,
-    expl:`x² − ${p.k}x = 0, so x(x − ${p.k}) = 0, giving x = 0 or x = ${p.k}.`,
-    insight:`Dividing by an unknown can lose a solution. Factorise, then set each factor to zero.`
-  })},
-{ id:"S3", t:2, name:"Reject the negative root",
-  vers:[
-    {b:3,c:40,r:5,n:-8,pair:[4,-10]},
-    {b:2,c:48,r:6,n:-8,pair:[4,-12]},
-    {b:4,c:45,r:5,n:-9,pair:[3,-15]}],
-  gen:p=>{
-    const o=(a,b)=>M(`${x}${EQ}${a}, &nbsp;reject&nbsp; ${x}${EQ}${MI}${b}`);
-    return {
-    q:`The width ${M(x)} cm of a rectangular tile satisfies ${M(`${sq(x)}${PL}${p.b}${x} ${MN} ${p.c}${EQ}0`)}. Which is the correct conclusion?`,
-    opts:[
-      {h:o(p.r,-p.n),ok:1,
-       why:`Correct. (x − ${p.r})(x + ${-p.n}) = 0 gives ${p.r} or −${-p.n}, and a width cannot be negative.`},
-      {h:M(`${x}${EQ}${p.r}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${-p.n}`),tag:"reject",
-       why:`Both roots solve the equation, but a width of −${-p.n} cm is impossible. You must reject it.`},
-      {h:o(-p.n,p.r),tag:"roots",
-       why:`Signs are swapped. (x + ${-p.n}) = 0 gives x = −${-p.n}, and (x − ${p.r}) = 0 gives x = ${p.r}.`},
-      {h:o(p.pair[0],-p.pair[1]),tag:"pair",
-       why:`${p.pair[0]} and ${-p.pair[1]} multiply to ${p.c} but the factors add to ${-p.pair[1]-p.pair[0]}, not ${p.b}.`}
-    ],
-    hint:`Factorise first. Then ask: can a width be negative?`,
-    expl:`(x − ${p.r})(x + ${-p.n}) = 0, so x = ${p.r} or x = −${-p.n}. Width > 0, so x = ${p.r}.`,
-    insight:`In a word problem, state the rejected root and the reason, e.g. “x = −${-p.n} (rejected, since width > 0)”. Markers look for it.`
-  };}}
+    };}}
 ];
 
 /* ---------- extra questions (W6–W15, F5–F12, S4–S9) ---------- */
@@ -459,7 +391,19 @@ Object.assign(SKILL,{
   others:"Each team plays x \u2212 1 others, not itself",
   sqsum:"Sum of squares is not the square of the sum",
   count:"Using the number actually sold",
-  region:"Frame or border area = outer \u2212 inner"
+  region:"Frame or border area = outer \u2212 inner",
+  squaredouble:"Squaring is not doubling: x\u00b2 \u2260 2x",
+  overlap:"Subtracting an overlap that was counted twice",
+  time:"Distance = speed \u00d7 time",
+  pyth:"Perpendicular distances need Pythagoras",
+  sqprod:"Squaring the number too: (2x)\u00b2 = 4x\u00b2",
+  past:"Subtracting the years from EACH person's age",
+  trap:"Trapezium area = \u00bd(a + b)h",
+  side:"Side of a square = perimeter \u00f7 4",
+  half:"Undoing \u00d7 1/n by multiplying by n",
+  cuberoot:"Cube roots have one real answer (no \u00b1)",
+  fracdiv:"Dividing by a fraction: flip and multiply",
+  revorder:"Undoing operations in reverse order"
 });
 
 BANK.push(
@@ -819,6 +763,116 @@ BANK.push(
     insight:`Shaded/border area = outer − inner. Expand carefully: here the x² terms cancel.`
   };}},
 
+/* ===== WORD PROBLEMS W25–W30 ===== */
+{ id:"W25", t:0, name:"A number and its square",
+  vers:[{N:30,ans:6},{N:42,ans:7},{N:72,ans:9}],
+  gen:p=>({
+    q:`The square of a positive number exceeds the number itself by ${p.N}. Let the number be ${M(x)}. Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(x)} ${MN} ${x}${EQ}${p.N}`),ok:1,f:x=>x*x-x-p.N,
+       why:`Correct. “The square exceeds the number by ${p.N}” means square − number = ${p.N}.`},
+      {h:M(`${x} ${MN} ${sq(x)}${EQ}${p.N}`),tag:"order",f:x=>x-x*x-p.N,
+       why:`The square is the bigger one, so it comes first: x² − x.`},
+      {h:M(`2${x} ${MN} ${x}${EQ}${p.N}`),tag:"squaredouble",f:x=>x-p.N,
+       why:`Squaring means x × x = x², not 2 × x.`},
+      {h:M(`${sq(x)} ${PL} ${x}${EQ}${p.N}`),tag:"translate",f:x=>x*x+x-p.N,
+       why:`“Exceeds by” is a difference, so subtract the number, don't add it.`}
+    ],
+    hint:`“A exceeds B by d” means A − B = d. What is the square of x?`,
+    expl:`x² − x = ${p.N}, so x² − x − ${p.N} = 0. Solving gives x = ${p.ans} (reject the negative root).`,
+    insight:`Translate word by word: “square of a number” = x², “exceeds … by” = minus … equals.`
+  })},
+{ id:"W26", t:0, name:"Crossing paths in a field",
+  vers:[{L:20,B:15,A:66,ans:2},{L:30,B:20,A:141,ans:3},{L:25,B:12,A:70,ans:2}],
+  gen:p=>({
+    q:`A rectangular field is ${p.L} m by ${p.B} m. Two straight paths, each ${M(x)} m wide, cross the field through the middle, one parallel to each side. The paths cover ${p.A} m². Which equation is correct?`,
+    opts:[
+      {h:M(`${p.L}${x} ${PL} ${p.B}${x} ${MN} ${sq(x)}${EQ}${p.A}`),ok:1,f:x=>p.L*x+p.B*x-x*x-p.A,
+       why:`Correct. Add both path strips, then subtract the x by x square where they cross, which was counted twice.`},
+      {h:M(`${p.L}${x} ${PL} ${p.B}${x}${EQ}${p.A}`),tag:"overlap",f:x=>(p.L+p.B)*x-p.A,
+       why:`The square where the paths cross is counted in BOTH strips. Subtract it once: − x².`},
+      {h:M(`${p.L}${x} ${PL} ${p.B}${x} ${PL} ${sq(x)}${EQ}${p.A}`),tag:"overlap",f:x=>(p.L+p.B)*x+x*x-p.A,
+       why:`The crossing square is already counted twice. Adding it again makes it three times. Subtract x².`},
+      {h:M(`(${p.L} ${MN} ${x})(${p.B} ${MN} ${x})${EQ}${p.A}`),tag:"region",f:x=>(p.L-x)*(p.B-x)-p.A,
+       why:`That is the grass left over, not the paths. The paths are the field minus this.`}
+    ],
+    hint:`Sketch the field. Where do the two paths overlap? Has that piece been counted twice?`,
+    expl:`Path area = ${p.L}x + ${p.B}x − x² = ${p.A}. Solving gives x = ${p.ans} m (the other root is far too wide for the field).`,
+    insight:`When two regions overlap, total = A + B − overlap.`
+  })},
+{ id:"W27", t:0, name:"Two cars at right angles",
+  vers:[{k:1,D:10,ans:3},{k:2,D:20,ans:6},{k:7,D:26,ans:5}],
+  gen:p=>({
+    q:`Two cars leave a junction at the same time. One drives north at ${M(x)} km/h and the other drives east at ${M(`(${x} ${PL} ${p.k})`)} km/h. After 2 hours they are ${p.D} km apart. Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(`(2${x})`)}${PL}${sq(`(2${x} ${PL} ${2*p.k})`)}${EQ}${sq(p.D)}`),ok:1,f:x=>(2*x)**2+(2*x+2*p.k)**2-p.D*p.D,
+       why:`Correct. In 2 hours they go 2x km and 2(x + ${p.k}) km. These are at right angles, so use Pythagoras.`},
+      {h:M(`${sq(x)}${PL}${sq(`(${x} ${PL} ${p.k})`)}${EQ}${sq(p.D)}`),tag:"time",f:x=>x*x+(x+p.k)**2-p.D*p.D,
+       why:`Those are the SPEEDS. Distance = speed × time, and they travel for 2 hours.`},
+      {h:M(`2${x} ${PL} (2${x} ${PL} ${2*p.k})${EQ}${p.D}`),tag:"pyth",f:x=>4*x+2*p.k-p.D,
+       why:`North and east are at right angles, so the gap is the hypotenuse. Use Pythagoras, don't add.`},
+      {h:M(`2${sq(x)}${PL}2${sq(`(${x} ${PL} ${p.k})`)}${EQ}${sq(p.D)}`),tag:"sqprod",f:x=>2*x*x+2*(x+p.k)**2-p.D*p.D,
+       why:`(2x)² = 4x², not 2x². The 2 must be squared too.`}
+    ],
+    hint:`How far does each car go in 2 hours? North and east make what angle?`,
+    expl:`(2x)² + (2x + ${2*p.k})² = ${p.D*p.D}. Solving gives x = ${p.ans}: the cars travel ${2*p.ans} km and ${2*(p.ans+p.k)} km.`,
+    insight:`Turn speeds into distances first (speed × time). Then square the WHOLE term: (2x)² = 4x².`
+  })},
+{ id:"W28", t:0, name:"Ages in the past",
+  vers:[{k:3,n:2,N:70,ans:12},{k:4,n:5,N:60,ans:15},{k:5,n:4,N:176,ans:20}],
+  gen:p=>({
+    q:`Tom is ${M(x)} years old and his sister is ${p.k} years younger. ${p.n} years ago, the product of their ages was ${p.N}. Which equation is correct?`,
+    opts:[
+      {h:M(`(${x} ${MN} ${p.n})(${x} ${MN} ${p.k+p.n})${EQ}${p.N}`),ok:1,f:x=>(x-p.n)*(x-p.k-p.n)-p.N,
+       why:`Correct. ${p.n} years ago: Tom x − ${p.n}, sister x − ${p.k} − ${p.n} = x − ${p.k+p.n}.`},
+      {h:M(`(${x} ${MN} ${p.n})(${x} ${MN} ${p.k})${EQ}${p.N}`),tag:"past",f:x=>(x-p.n)*(x-p.k)-p.N,
+       why:`The sister was also ${p.n} years younger back then: x − ${p.k} − ${p.n}.`},
+      {h:M(`${x}(${x} ${MN} ${p.k}) ${MN} ${p.n}${EQ}${p.N}`),tag:"past",f:x=>x*(x-p.k)-p.n-p.N,
+       why:`Take ${p.n} years off EACH age before multiplying, not off the product.`},
+      {h:M(`(${x} ${PL} ${p.n})(${x} ${pmx(p.n-p.k)})${EQ}${p.N}`),tag:"direction",f:x=>(x+p.n)*(x-p.k+p.n)-p.N,
+       why:`“${p.n} years ago” means subtract ${p.n}. Adding gives their ages ${p.n} years from now.`}
+    ],
+    hint:`Write both ages NOW, then take ${p.n} away from each.`,
+    expl:`Ages ${p.n} years ago: x − ${p.n} and x − ${p.k+p.n}. Product ${p.N}. Solving gives x = ${p.ans}: Tom is ${p.ans} and his sister is ${p.ans-p.k}.`,
+    insight:`“Years ago”: subtract from every age. “In … years”: add to every age. Reject a root that makes any age negative.`
+  })},
+{ id:"W29", t:0, name:"Trapezium: area",
+  vers:[{k:4,A:48,ans:6},{k:2,A:20,ans:4},{k:6,A:88,ans:8}],
+  gen:p=>({
+    q:`A trapezium has parallel sides ${M(x)} cm and ${M(`(${x} ${PL} ${p.k})`)} cm. Its height is also ${M(x)} cm, and its area is ${p.A} cm². Which equation is correct?`,
+    opts:[
+      {h:M(`${F(1,2)}(2${x} ${PL} ${p.k})${x}${EQ}${p.A}`),ok:1,f:x=>(2*x+p.k)*x/2-p.A,
+       why:`Correct. Area = ½ × (sum of parallel sides) × height = ½(x + x + ${p.k}) × x.`},
+      {h:M(`(2${x} ${PL} ${p.k})${x}${EQ}${p.A}`),tag:"halfbase",f:x=>(2*x+p.k)*x-p.A,
+       why:`The ½ is missing. A trapezium's area is HALF the sum of the parallel sides times the height.`},
+      {h:M(`${F(1,2)}${x}(${x} ${PL} ${p.k})${EQ}${p.A}`),tag:"trap",f:x=>x*(x+p.k)/2-p.A,
+       why:`That is the triangle formula. For a trapezium, ADD the two parallel sides first.`},
+      {h:M(`${F(1,2)}(2${x} ${PL} ${p.k}) ${PL} ${x}${EQ}${p.A}`),tag:"trap",f:x=>(2*x+p.k)/2+x-p.A,
+       why:`The height must MULTIPLY ½(sum of parallel sides), not be added to it.`}
+    ],
+    hint:`Trapezium area = ½ × (a + b) × h. What are a, b and h here?`,
+    expl:`½(2x + ${p.k})x = ${p.A} → 2x² + ${p.k}x − ${2*p.A} = 0. Solving gives x = ${p.ans} cm.`,
+    insight:`Learn the trapezium formula: ½(a + b)h. Multiply by 2 first to clear the ½.`
+  })},
+{ id:"W30", t:0, name:"Wire bent into two squares",
+  vers:[{L:40,A:58,ans:12},{L:48,A:74,ans:20},{L:60,A:117,ans:24}],
+  gen:p=>({
+    q:`A wire ${p.L} cm long is cut into two pieces. Each piece is bent into a square. One piece is ${M(x)} cm long, and the two squares have a total area of ${p.A} cm². Which equation is correct?`,
+    opts:[
+      {h:M(`${sq(`(${F(x,4)})`)}${PL}${sq(`(${F(`${p.L} ${MN} ${x}`,4)})`)}${EQ}${p.A}`),ok:1,f:x=>(x/4)**2+((p.L-x)/4)**2-p.A,
+       why:`Correct. Each side = piece length ÷ 4. Square each side for the area, then add.`},
+      {h:M(`${sq(x)}${PL}${sq(`(${p.L} ${MN} ${x})`)}${EQ}${p.A}`),tag:"side",f:x=>x*x+(p.L-x)**2-p.A,
+       why:`x is the PERIMETER of the first square. Its side is x/4, so its area is (x/4)².`},
+      {h:M(`${sq(`(${F(x,4)})`)}${PL}${sq(`(${p.L} ${MN} ${F(x,4)})`)}${EQ}${p.A}`),tag:"bracket",f:x=>(x/4)**2+(p.L-x/4)**2-p.A,
+       why:`The whole second piece, (${p.L} − x), must be divided by 4, not just the x.`},
+      {h:M(`${F(x,4)}${PL}${F(`${p.L} ${MN} ${x}`,4)}${EQ}${p.A}`),tag:"perimeter",f:x=>p.L/4-p.A,
+       why:`Those are the SIDES. Area of a square = side², so each must be squared.`}
+    ],
+    hint:`If a piece of wire is the perimeter of a square, what is the side? Then the area?`,
+    expl:`Sides x/4 and (${p.L} − x)/4. Areas added: ${p.A}. Solving gives x = ${p.ans} or ${p.L-p.ans}: the pieces are ${p.ans} cm and ${p.L-p.ans} cm.`,
+    insight:`Perimeter → side (÷ 4) → area (square it). Here both roots are valid: they are the two pieces.`
+  })},
+
 /* ===== more FORMULAE ===== */
 { id:"F5", t:1, name:"v² = u² + kas type",
   vers:[{L:["v","u","a","s"],c:2},{L:["P","Q","k","h"],c:3},{L:["m","n","r","t"],c:4}],
@@ -971,154 +1025,65 @@ BANK.push(
     expl:`${K}x + ${K}${A} = ${Mm}x − ${Mm}${B}, so ${K}${A} + ${Mm}${B} = x(${Mm} − ${K}), and x = (${K}${A} + ${Mm}${B})/(${Mm} − ${K}).`,
     insight:`Put the x terms on the side where they stay positive. It reduces sign errors.`
   };}},
-
-/* ===== more SOLVING ===== */
-{ id:"S4", t:2, name:"Difference of two squares",
-  vers:[{c:2,d:3},{c:3,d:4},{c:5,d:2}],
-  gen:p=>{ const r=F(p.d,p.c);
+/* ===== FORMULAE F13–F15 ===== */
+{ id:"F13", t:1, name:"Fraction coefficient and a square",
+  vers:[{L:["E","m","v"],d:2},{L:["P","q","t"],d:3},{L:["W","k","u"],d:4}],
+  gen:p=>{ const [E,m,w]=p.L.map(v), [Es,ms,ws]=p.L;
     return {
-    q:`Solve ${M(`${p.c*p.c}${sq(x)} ${MN} ${p.d*p.d}${EQ}0`)}.`,
+    q:`Make ${M(w)} the subject of ${M(`${E}${EQ}${F(1,p.d)}${m}${sq(w)}`)}. Which is the correct answer?`,
     opts:[
-      {h:or2(r,`${MI}${r}`),ok:1,r:[p.d/p.c,-p.d/p.c],
-       why:`Correct. ${p.c*p.c}x² = ${p.d*p.d} → x² = ${p.d*p.d}/${p.c*p.c} → x = ±${p.d}/${p.c}.`},
-      {h:M(`${x}${EQ}${r}&nbsp;&nbsp;only`),tag:"pm",r:[p.d/p.c],
-       why:`(${p.c}x − ${p.d})(${p.c}x + ${p.d}) = 0 has two factors, so there are two answers.`},
-      {h:or2(F(p.d*p.d,p.c*p.c),`${MI}${F(p.d*p.d,p.c*p.c)}`),tag:"sqroot",r:[(p.d/p.c)**2,-((p.d/p.c)**2)],
-       why:`${p.d*p.d}/${p.c*p.c} is the value of x². You still need to square-root it.`},
-      {h:or2(F(p.d,p.c*p.c),`${MI}${F(p.d,p.c*p.c)}`),tag:"sqone",r:[p.d/p.c**2,-p.d/p.c**2],
-       why:`Only ${p.d*p.d} was square-rooted. √(${p.d*p.d}/${p.c*p.c}) = ${p.d}/${p.c}: root the top AND the bottom.`}
+      {h:M(`${w}${EQ}±${R(F(`${p.d}${E}`,m))}`),ok:1,
+       why:`Correct. Multiply by ${p.d}: ${p.d}${Es} = ${ms}${ws}². Divide by ${ms}, then square-root with ±.`},
+      {h:M(`${w}${EQ}±${R(F(E,`${p.d}${m}`))}`),tag:"half",
+       why:`To undo × 1/${p.d}, MULTIPLY by ${p.d}. Dividing by ${p.d} again makes it 1/${p.d*p.d} of what it should be.`},
+      {h:M(`${w}${EQ}±${R(`${p.d}${E} ${MN} ${m}`)}`),tag:"inverse",
+       why:`${ms} is MULTIPLYING ${ws}², so divide by ${ms}. Subtracting undoes addition.`},
+      {h:M(`${w}${EQ}${R(F(`${p.d}${E}`,m))}`),tag:"pm",
+       why:`Square-rooting gives a positive and a negative answer. The ± is missing.`}
     ],
-    hint:`Is this a² − b²? Or move the number across and square-root carefully.`,
-    expl:`(${p.c}x − ${p.d})(${p.c}x + ${p.d}) = 0, so x = ${p.d}/${p.c} or x = −${p.d}/${p.c}.`,
-    insight:`a² − b² = (a − b)(a + b). A square-root step always gives ±.`,
-    poly:[p.c*p.c,0,-p.d*p.d]
+    hint:`Clear the fraction 1/${p.d} first. What undoes “× 1/${p.d}”?`,
+    expl:`${p.d}${Es} = ${ms}${ws}² → ${ws}² = ${p.d}${Es}/${ms} → ${ws} = ±√(${p.d}${Es}/${ms}).`,
+    insight:`Clear fractions first by multiplying both sides by the denominator. Write ± when you square-root.`
   };}},
-{ id:"S5", t:2, name:"Factorising with 2x² or 3x²",
-  vers:[
-    {A:2,B:1,C:-6, r:[[3,2],[-2,1]]},
-    {A:3,B:-5,C:-2,r:[[-1,3],[2,1]]},
-    {A:2,B:-7,C:3, r:[[1,2],[3,1]]}],
-  gen:p=>{
-    const [r1,r2]=p.r, val=q=>q[0]/q[1], neg=q=>[-q[0],q[1]];
-    const disp=q=>rf(q[0],q[1]);
-    const ft=q=>q[1]===1?sn(q[0]):(q[0]<0?"\u2212":"")+Math.abs(q[0])+"/"+q[1];
-    const lead=q=>[q[0],1];               // forgot to divide by leading coeff
-    const inv=q=>[q[1]*Math.sign(q[0]),Math.abs(q[0])]; // flipped fraction
-    const bad1 = r1[1]!==1 ? r1 : r2;     // the fractional root
-    const other = bad1===r1 ? r2 : r1;
-    const lin = (q)=>{ // factor text for root q = n/d -> (d x - n)
-      const [n,d]=q; return `(${d===1?"":d}x ${n<0?"+":"−"} ${Math.abs(n)})`; };
-    const poly=`${p.A}${sq(x)} ${p.B<0?MN:PL} ${Math.abs(p.B)===1?"":Math.abs(p.B)}${x} ${p.C<0?MN:PL} ${Math.abs(p.C)}`;
+{ id:"F14", t:1, name:"Cube in a formula",
+  vers:[{a:4,b:3,r:"r"},{a:2,b:3,r:"r"},{a:1,b:6,r:"d"}],
+  gen:p=>{ const V=v("V"), r=v(p.r), co=p.a===1?F(1,p.b):F(p.a,p.b);
+    const cbrt=s=>`<span style="font-size:.6em;position:relative;top:-.9em;margin-right:-5px;margin-left:2px">3</span>${R(s)}`;
+    const num=n=>n===1?V:`${n}${V}`, den=n=>n===1?"π":`${n}π`;
     return {
-    q:`Solve ${M(`${poly}${EQ}0`)}.`,
+    q:`Make ${M(r)} the subject of ${M(`${V}${EQ}${co}π<span class="pw">${r}<sup>3</sup></span>`)}. Which is the correct answer?`,
     opts:[
-      {h:or2(disp(r1),disp(r2)),ok:1,r:[val(r1),val(r2)],
-       why:`Correct. ${p.A}x² ${p.B<0?"−":"+"} ${Math.abs(p.B)===1?"":Math.abs(p.B)}x ${p.C<0?"−":"+"} ${Math.abs(p.C)} = ${lin(bad1)}${lin(other)}.`},
-      {h:or2(disp(neg(r1)),disp(neg(r2))),tag:"roots",r:[-val(r1),-val(r2)],
-       why:`Right factors, wrong signs. ${lin(bad1)} = 0 gives x = ${ft(bad1)}.`},
-      {h:or2(disp(lead(bad1)),disp(other)),tag:"lead",r:[bad1[0],val(other)],
-       why:`From ${lin(bad1)} = 0 you must also divide by ${bad1[1]}: x = ${ft(bad1)}.`},
-      {h:or2(disp(inv(bad1)),disp(neg(other))),tag:"lead",r:[val(inv(bad1)),-val(other)],
-       why:`From ${lin(bad1)} = 0, x = ${ft(bad1)}: the number goes on top, not underneath. The other sign is wrong too.`}
+      {h:M(`${r}${EQ}${cbrt(F(num(p.b),den(p.a)))}`),ok:1,
+       why:`Correct. Multiply by ${p.b}, divide by ${p.a===1?"":p.a}π, then take the cube root.`},
+      {h:M(`${r}${EQ}±${cbrt(F(num(p.b),den(p.a)))}`),tag:"cuberoot",
+       why:`A cube root has only ONE real answer. (−2)³ = −8, so the sign is already fixed. No ±.`},
+      {h:M(`${r}${EQ}${R(F(num(p.b),den(p.a)))}`),tag:"inverse",
+       why:`${p.r}³ is undone by a CUBE root, not a square root.`},
+      {h:M(`${r}${EQ}${cbrt(F(num(p.a),den(p.b)))}`),tag:"fracdiv",
+       why:`Dividing by ${p.a}/${p.b} means multiplying by ${p.b}/${p.a}. Here the fraction was not flipped.`}
     ],
-    hint:`Look for two brackets like (${p.A}x ± …)(x ± …). Then solve each bracket = 0 fully.`,
-    expl:`${lin(bad1)}${lin(other)} = 0, so x = ${ft(bad1)} or x = ${sn(val(other))}.`,
-    insight:`When a bracket is (ax − b), the root is b/a. Expand your brackets to check them.`,
-    poly:[p.A,p.B,p.C]
+    hint:`Get ${p.r}³ alone first. What undoes a cube?`,
+    expl:`${p.b}V = ${p.a===1?"":p.a}π${p.r}³ → ${p.r}³ = ${p.b}V/(${p.a===1?"":p.a}π) → ${p.r} = ∛(${p.b}V/(${p.a===1?"":p.a}π)).`,
+    insight:`Square root: write ±. Cube root: no ±, one real answer.`
   };}},
-{ id:"S6", t:2, name:"Brackets equal a number",
-  vers:[
-    {a:2,b:3,c:6, r:[3,-4], z:[2,-3], e:[8,3]},
-    {a:1,b:4,c:6, r:[2,-5], z:[1,-4], e:[7,2]},
-    {a:-2,b:-5,c:8,r:[6,-3], z:[-2,5], e:[6,13]}],
-  gen:p=>{
-    const br=k=>`(${x} ${k>0?MN:PL} ${Math.abs(k)})`;   // root k -> (x - k)
-    // a,b are the "roots" if right side were 0: factors (x - a)(x + b)
-    const L=`${br(p.a)}${br(-p.b)}`;
-    return {
-    q:`Solve ${M(`${L}${EQ}${p.c}`)}.`,
+{ id:"F15", t:1, name:"x under a square root",
+  vers:[{a:3,b:5},{a:2,b:7},{a:4,b:6}],
+  gen:p=>({
+    q:`Make ${M(x)} the subject of ${M(`${R(`${x} ${PL} ${p.a}`)}${EQ}${p.b} ${MN} ${y}`)}. Which is the correct answer?`,
     opts:[
-      {h:or2(sn(p.r[0]),sn(p.r[1])),ok:1,r:p.r,
-       why:`Correct. Expand, subtract ${p.c} to make one side 0, then factorise again.`},
-      {h:or2(sn(p.z[0]),sn(p.z[1])),tag:"zero",r:p.z,
-       why:`These make the left side 0, not ${p.c}. You can only set each bracket to 0 when the right side is 0.`},
-      {h:or2(sn(p.e[0]),sn(p.e[1])),tag:"zero",r:p.e,
-       why:`Setting each bracket equal to ${p.c} doesn't work: if each bracket is ${p.c}, the product is ${p.c*p.c}.`},
-      {h:or2(sn(-p.r[0]),sn(-p.r[1])),tag:"roots",r:[-p.r[0],-p.r[1]],
-       why:`The signs are flipped. Check: substitute x = ${sn(-p.r[0])} into the left side.`}
+      {h:M(`${x}${EQ}${sq(`(${p.b} ${MN} ${y})`)} ${MN} ${p.a}`),ok:1,
+       why:`Correct. Square both sides: x + ${p.a} = (${p.b} − y)². Then subtract ${p.a}.`},
+      {h:M(`${x}${EQ}${p.b*p.b} ${MN} ${sq(y)} ${MN} ${p.a}`),tag:"binsq",
+       why:`(${p.b} − y)² = ${p.b*p.b} − ${2*p.b}y + y², not ${p.b*p.b} − y².`},
+      {h:M(`${x}${EQ}${sq(`(${p.b} ${MN} ${y})`)} ${PL} ${p.a}`),tag:"sign",
+       why:`+${p.a} moves across as −${p.a}.`},
+      {h:M(`${x}${EQ}${sq(`(${p.b} ${MN} ${y} ${MN} ${p.a})`)}`),tag:"revorder",
+       why:`Undo in reverse order: the root was applied LAST, so square first, then subtract ${p.a}.`}
     ],
-    hint:`The right side isn't 0. Expand first, then move ${p.c} across.`,
-    expl:`Expand the left side, subtract ${p.c}, and factorise the new quadratic: x = ${sn(p.r[0])} or x = ${sn(p.r[1])}.`,
-    insight:`“Product = 0 → a factor = 0” only works for 0. For any other number, expand and rearrange first.`,
-    orig:t=>(t-p.a)*(t+p.b)-p.c
-  };}},
-{ id:"S7", t:2, name:"Fraction equation to quadratic",
-  vers:[{k:6,s:-1},{k:12,s:1},{k:10,s:-3}],
-  gen:p=>{
-    const sx=p.s<0?`${MN}${-p.s}`:`${PL}${p.s}`;        // x + s
-    const bt=(b)=>b===0?"":`${b<0?MN:PL}${Math.abs(b)===1?"":Math.abs(b)}${x}`;
-    const qd=(b,c)=>M(`${sq(x)} ${bt(b)} ${c<0?MN:PL} ${Math.abs(c)}${EQ}0`);
-    return {
-    q:`Which quadratic equation does ${M(`${F(p.k,x)}${EQ}${x} ${sx}`)} lead to?`,
-    opts:[
-      {h:qd(p.s,-p.k),ok:1,
-       why:`Correct. Multiply BOTH terms on the right by x: ${p.k} = x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x, then subtract ${p.k}.`},
-      {h:M(`${sq(x)} ${MN} ${p.k-p.s}${EQ}0`),tag:"expand",
-       why:`Only x was multiplied by x. The ${sn(p.s)} must be multiplied by x as well.`},
-      {h:qd(-p.s,-p.k),tag:"sign",
-       why:`The x term has the wrong sign. x(x ${p.s<0?"−":"+"} ${Math.abs(p.s)}) = x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x.`},
-      {h:qd(p.s,p.k),tag:"sign",
-       why:`Moving ${p.k} to the other side makes it −${p.k}, not +${p.k}.`}
-    ],
-    hint:`Multiply every term by x to clear the fraction. Then make one side 0.`,
-    expl:`${p.k} = x(x ${p.s<0?"−":"+"} ${Math.abs(p.s)}) = x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x, so x² ${p.s<0?"−":"+"} ${Math.abs(p.s)===1?"":Math.abs(p.s)}x − ${p.k} = 0.`,
-    insight:`When you multiply to clear a fraction, multiply EVERY term on both sides. Brackets help.`
-  };}},
-{ id:"S8", t:2, name:"Age: reject the negative",
-  vers:[
-    {b:5,c:84,r:12,n:7,pair:[21,4]},
-    {b:2,c:80,r:10,n:8,pair:[20,4]},
-    {b:6,c:55,r:11,n:5,pair:[55,1]}],
-  gen:p=>{
-    const o=(a,b)=>M(`${x}${EQ}${a}, &nbsp;reject&nbsp; ${x}${EQ}${MI}${b}`);
-    return {
-    q:`Kai's age in years, ${M(x)}, satisfies ${M(`${sq(x)} ${MN} ${p.b}${x} ${MN} ${p.c}${EQ}0`)}. Which is the correct conclusion?`,
-    opts:[
-      {h:o(p.r,p.n),ok:1,r:[p.r],
-       why:`Correct. (x − ${p.r})(x + ${p.n}) = 0 gives ${p.r} or −${p.n}, and an age cannot be negative.`},
-      {h:M(`${x}${EQ}${p.r}&nbsp;&nbsp;or&nbsp;&nbsp;${x}${EQ}${MI}${p.n}`),tag:"reject",r:[p.r,-p.n],
-       why:`Both solve the equation, but an age of −${p.n} is impossible. It must be rejected.`},
-      {h:o(p.n,p.r),tag:"roots",r:[p.n],
-       why:`Signs swapped. (x − ${p.r}) = 0 gives x = ${p.r}; (x + ${p.n}) = 0 gives x = −${p.n}.`},
-      {h:o(p.pair[0],p.pair[1]),tag:"pair",r:[p.pair[0]],
-       why:`${p.pair[0]} × ${p.pair[1]} = ${p.c}, but −${p.pair[0]} + ${p.pair[1]} = ${p.pair[1]-p.pair[0]}, not −${p.b}.`}
-    ],
-    hint:`Find two numbers that multiply to −${p.c} and add to −${p.b}. Then: can an age be negative?`,
-    expl:`(x − ${p.r})(x + ${p.n}) = 0, so x = ${p.r} or x = −${p.n}. Age > 0, so Kai is ${p.r}.`,
-    insight:`Write the rejection with a reason: “x = −${p.n} (rejected, since age > 0)”.`,
-    poly:[1,-p.b,-p.c]
-  };}},
-{ id:"S9", t:2, name:"Perfect square: repeated root",
-  vers:[{k:-3,pair:[-9,-1]},{k:-5,pair:[-25,-1]},{k:4,pair:[16,1]}],
-  gen:p=>{ // (x - k)^2 = 0, root k
-    const b=-2*p.k, c=p.k*p.k;
-    return {
-    q:`Solve ${M(`${sq(x)} ${b<0?MN:PL} ${Math.abs(b)}${x} ${PL} ${c}${EQ}0`)}.`,
-    opts:[
-      {h:M(`${x}${EQ}${sn(p.k)}&nbsp;&nbsp;only`),ok:1,r:[p.k],
-       why:`Correct. This is (x ${p.k<0?"+":"−"} ${Math.abs(p.k)})² = 0, so there is one repeated root.`},
-      {h:M(`${x}${EQ}${sn(-p.k)}&nbsp;&nbsp;only`),tag:"roots",r:[-p.k],
-       why:`(x ${p.k<0?"+":"−"} ${Math.abs(p.k)}) = 0 gives x = ${sn(p.k)}, not ${sn(-p.k)}.`},
-      {h:or2(sn(Math.abs(p.k)),`${MI}${Math.abs(p.k)}`),tag:"repeat",r:[p.k,-p.k],
-       why:`That would come from x² = ${c}. Here the middle term makes it (x ${p.k<0?"+":"−"} ${Math.abs(p.k)})², which has one root.`},
-      {h:or2(sn(p.pair[0]),sn(p.pair[1])),tag:"pair",r:p.pair,
-       why:`These multiply to ${c} but add to ${sn(p.pair[0]+p.pair[1])}, not ${sn(2*p.k)}.`}
-    ],
-    hint:`Is this a perfect square, like (x + a)² = x² + 2ax + a²?`,
-    expl:`x² ${b<0?"−":"+"} ${Math.abs(b)}x + ${c} = (x ${p.k<0?"+":"−"} ${Math.abs(p.k)})² = 0, so x = ${sn(p.k)}.`,
-    insight:`Spot perfect squares: the last term is a square and the middle is twice its root. One repeated root.`,
-    poly:[1,b,c]
-  };}}
+    hint:`What was done to x last? Undo that first.`,
+    expl:`x + ${p.a} = (${p.b} − y)², so x = (${p.b} − y)² − ${p.a}.`,
+    insight:`Square the WHOLE side: (${p.b} − y)², with the bracket. Leaving it in brackets is a full-mark answer.`
+  })}
 );
 
 /* ---------- state ---------- */
@@ -1130,7 +1095,16 @@ const blank = () => ({
 let S;
 function load(){ try{ S=JSON.parse(localStorage.getItem(STORE)); }catch(e){ S=null; }
   if(!S||!S.qs) S=blank();
-  BANK.forEach(b=>{ if(!S.qs[b.id]) S.qs[b.id]={streak:0,retired:false,seen:0,right:0,wrong:0,lastVer:-1}; }); }
+  BANK.forEach(b=>{ if(!S.qs[b.id]) S.qs[b.id]={streak:0,retired:false,seen:0,right:0,wrong:0,lastVer:-1}; });
+  // drop progress for questions no longer in the bank; keep everything else untouched
+  const ids=new Set(BANK.map(b=>b.id));
+  Object.keys(S.qs).forEach(id=>{ if(!ids.has(id)) delete S.qs[id]; });
+  S.lastIds=(S.lastIds||[]).filter(id=>ids.has(id));
+  if(S.round&&S.round.cur&&!ids.has(S.round.cur.id)) S.round.cur=null;
+  const used=new Set(); BANK.forEach(b=>b.vers.forEach(p=>b.gen(p).opts.forEach(o=>o.tag&&used.add(o.tag))));
+  Object.keys(S.mistakes||{}).forEach(t=>{ if(!used.has(t)) delete S.mistakes[t]; });
+  if(S.topic&&S.topic[2]) S.topic[2]={r:0,w:0};
+  save(); }
 function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
 
 const rnd = n => Math.floor(Math.random()*n);
@@ -1177,7 +1151,7 @@ function home(){
   app.innerHTML = header() + `
   <div class="card">
     <h2>Pick the right set-up</h2>
-    <p class="muted" style="margin-top:0">Word problems, formula steps and quadratics from the Sec 2 worksheets. Each question comes back with new numbers until you get it right ${MASTERY} times in a row.</p>
+    <p class="muted" style="margin-top:0">Word problems and formula steps from the Sec 2 worksheets. Each question comes back with new numbers until you get it right ${MASTERY} times in a row.</p>
     <div class="bar" style="margin:14px 0 6px"><i style="width:${m/BANK.length*100}%"></i></div>
     <div class="muted" style="font-size:15px;margin-bottom:20px">${m} of ${BANK.length} questions mastered</div>
     <div class="row">
